@@ -96,6 +96,7 @@
                 { name: "Trezor", maintained: true, url: "https://github.com/privkeyio/trezor-firmware/releases", summary: "Firmware releases we maintain" },
                 { name: "Zeus", url: "https://github.com/ZeusLN/zeus/pull/3380", summary: "Reload invoice on restart" },
                 { name: "Bull Bitcoin", url: "https://github.com/SatoshiPortal/bullbitcoin-mobile/pull/1345", summary: "Hide exchange features for restricted regions" },
+                { name: "Cove", url: "https://github.com/bitcoinppl/cove/pull/1296", summary: "Self-signed Electrum certificate pinning for self-hosted servers (co-author)" },
                 { name: "Liana", url: "https://github.com/wizardsardine/liana/pull/1902", summary: "User-Agent header support" },
                 { name: "Catcard", url: merged("TibaneLabs/catcard"), count: 9, summary: "Clean-room Coldcard firmware: PSBT, descriptor, USB, and PIN-handling hardening" },
                 { name: "Canary", url: "https://github.com/schjonhaug/canary/pull/616", summary: "Drop compromised emSign CA root from TLS trust" }
