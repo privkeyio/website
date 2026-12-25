@@ -3,14 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://formspree.io https://cdn.jsdelivr.net https://api.rss2json.com; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://formspree.io https://api.rss2json.com; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>PrivKey | Open-Source Bitcoin, Lightning &amp; Nostr Infrastructure</title>
     <meta name="description" content="Open-source Bitcoin, Lightning, and Nostr infrastructure in Rust, Zig, and C. FROST threshold signing, self-custodial key management, and high-performance relays. MIT licensed and self-hostable.">
     <meta name="keywords" content="bitcoin self-custody, bitcoin multisig, nostr infrastructure, lightning network, FROST threshold signing, nostr relay, bitcoin security audit, sovereign bitcoin, open source bitcoin tools">
     <meta name="author" content="PrivKey LLC">
-    <meta name="theme-color" content="#27ae60">
+    <meta name="theme-color" content="#090c0a">
 
     <meta property="og:title" content="PrivKey | Open-Source Bitcoin, Lightning &amp; Nostr Infrastructure">
     <meta property="og:description" content="Open-source Bitcoin, Lightning, and Nostr infrastructure in Rust, Zig, and C. FROST threshold signing, self-custodial key management, and high-performance relays.">
@@ -75,337 +74,143 @@
     }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/css/pe-icon-7-stroke.css">
-    <link rel="stylesheet" href="assets/css/materialdesignicons.min.css">
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/privkey-custom.css">
-    <link rel="stylesheet" href="assets/css/colors/green.css">
-    <link rel="stylesheet" href="assets/css/essential-only.css">
-    <link rel="stylesheet" href="assets/css/accessibility-mobile.css">
-    <link rel="stylesheet" href="assets/css/mobile-responsive-fixes.css">
-    <link rel="stylesheet" href="assets/css/plain-html.css">
+    <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/site.css?v=3">
+    <script src="assets/js/main.js?v=3" defer></script>
+    <script src="assets/js/city.js?v=3" defer></script>
 </head>
 <body>
-    <a href="#main-content" class="skip-nav">Skip to main content</a>
+    <a href="#main" class="skip">Skip to main content</a>
 
-    <nav class="navbar navbar-expand-lg navbar-custom sticky sticky-dark fixed-top header-footer-img navbar-show" id="navbar">
-        <div class="container d-flex align-items-center justify-content-between">
-            <a class="navbar-brand logo text-uppercase" href="#home" aria-label="PrivKey - Navigate to homepage">
-                <img alt="PrivKey logo" src="assets/brand/privkey-logo-white.svg?v=2" width="1200" height="572" class="img-fluid rounded resize-media-qry logo-class">
-            </a>
-            <button class="navbar-toggler d-lg-none ms-auto" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navbarCollapse">
-                <i class="mdi mdi-menu" aria-hidden="true"></i>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarCollapse">
-                <ul class="navbar-nav navbar-center d-none d-lg-flex" id="mySidenav" role="menubar">
-                    <li class="nav-item active" role="menuitem"><a class="nav-link navbar-text-large-font" href="#home">Home</a></li>
-                    <li class="nav-item" role="menuitem"><a class="nav-link navbar-text-large-font" href="#services">Services</a></li>
-                    <li class="nav-item" role="menuitem"><a class="nav-link navbar-text-large-font" href="#who-we-are">About</a></li>
-                    <li class="nav-item" role="menuitem"><a class="nav-link navbar-text-large-font" href="#technology">Products</a></li>
-                    <li class="nav-item" role="menuitem"><a class="nav-link navbar-text-large-font" href="#team">Team</a></li>
-                    <li class="nav-item" role="menuitem"><a class="nav-link navbar-text-large-font" href="#resources">Blog</a></li>
-                    <li class="nav-item" role="menuitem"><a class="nav-link navbar-text-large-font" href="https://docs.privkey.io" target="_blank" rel="noopener noreferrer">Docs</a></li>
-                    <li class="nav-item" role="menuitem"><a class="nav-link navbar-text-large-font" href="#contact">Contact</a></li>
-                </ul>
-                <div class="mobile-menu-nav d-lg-none">
-                    <div class="mobile-menu-header">
-                        <div class="mobile-menu-logo">
-                            <img alt="PrivKey logo" src="assets/brand/privkey-logo-white.svg?v=2" class="img-fluid rounded resize-media-qry logo-class" style="max-height:60px;width:auto">
-                        </div>
-                        <button class="mobile-menu-close-btn" aria-label="Close navigation menu"><i class="mdi mdi-close"></i></button>
-                    </div>
-                    <div class="mobile-menu-items">
-                        <a href="#home" class="mobile-nav-link">Home</a>
-                        <a href="#services" class="mobile-nav-link">Services</a>
-                        <a href="#who-we-are" class="mobile-nav-link">About</a>
-                        <a href="#technology" class="mobile-nav-link">Products</a>
-                        <a href="#team" class="mobile-nav-link">Team</a>
-                        <a href="#resources" class="mobile-nav-link">Blog</a>
-                        <a href="https://docs.privkey.io" class="mobile-nav-link" target="_blank" rel="noopener noreferrer">Docs</a>
-                        <a href="#contact" class="mobile-nav-link">Contact</a>
-                        <div class="mobile-menu-cta">
-                            <a href="https://privkey.setmore.com" target="_blank" rel="noopener noreferrer" class="mobile-menu-consultation-btn">Book a Consultation</a>
-                        </div>
-                    </div>
+    <header class="bar">
+        <a href="#home" aria-label="PrivKey home"><img src="assets/brand/privkey-logo-white.svg?v=2" width="1200" height="572" alt="PrivKey"></a>
+        <button type="button" class="menu" popovertarget="nav">Menu</button>
+        <nav id="nav" popover aria-label="Main">
+            <a href="#services">Services</a>
+            <a href="#technology">Products</a>
+            <a href="#contributions">Contributions</a>
+            <a href="#who-we-are">About</a>
+            <a href="#resources">Blog</a>
+            <a href="https://docs.privkey.io" target="_blank" rel="noopener noreferrer">Docs</a>
+            <a href="#contact">Contact</a>
+            <a href="https://privkey.setmore.com" target="_blank" rel="noopener noreferrer" class="button plain">Book a consultation</a>
+        </nav>
+    </header>
+
+    <main id="main">
+        <section class="hero" id="home">
+            <canvas class="city" aria-hidden="true"></canvas>
+            <div>
+                <h1><span>Secure</span> software. <span>Sovereign</span> infrastructure.</h1>
+                <p class="lead">Security-first, open-source tools for Bitcoin, Lightning, and Nostr.</p>
+                <div class="actions">
+                    <a href="https://privkey.setmore.com" target="_blank" rel="noopener noreferrer" class="button">Book a consultation</a>
+                    <a href="https://github.com/privkeyio" target="_blank" rel="noopener noreferrer" class="button plain">See our code</a>
                 </div>
             </div>
-        </div>
-    </nav>
-
-    <div class="homepage-bg">
-        <main id="main-content">
-            <section class="section bg-home hero-section-enhanced" id="home" style="min-height:70vh;padding:90px 0">
-                <div class="bg-overlay"></div>
-                <div class="hero-particles"></div>
-                <div class="display-table" style="display:flex;align-items:center;justify-content:center;min-height:calc(70vh - 180px)">
-                        <div class="container">
-                            <div class="row">
-                                <div class="col-lg-10 offset-lg-1 text-white text-center">
-                                    <h1 class="home-title mb-4">
-                                        <span class="gradient-text">Secure</span> Software.<br>
-                                        <span class="gradient-text">Sovereign</span> Infrastructure.
-                                    </h1>
-                                    <p class="hero-tagline" style="font-size:1.4rem;font-weight:500;color:rgba(255,255,255,0.9);margin-bottom:2rem;background:rgba(0,0,0,0.5);display:inline-block;padding:8px 20px;border-radius:8px;backdrop-filter:blur(4px)">Security-first, open-source tools for Bitcoin, Lightning, and Nostr.</p>
-                                    <div class="mt-4">
-                                        <a href="https://privkey.setmore.com" class="btn btn-primary" style="font-size:1.1rem;padding:16px 40px" target="_blank" rel="noopener noreferrer">Book a Consultation</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+            <div class="signer" id="signer">
+                <svg class="keys" viewBox="-250 -205 500 466" aria-hidden="true">
+                    <defs><g id="key-mid"><path d="M-9 -196h18v316h-18zM-17 -180h34v86h-34zM-46 -164h92v9h-92zM-55 -177h9v35h-9zM46 -177h9v35h-9zM-46 -119h92v9h-92zM-55 -132h9v35h-9zM46 -132h9v35h-9zM-19 90h38v6h-38zM-19 103h38v6h-38z"/><path fill-rule="evenodd" d="M-9 112V126C-40 128-60 150-60 180C-60 208-42 226-18 233C-9 236-4 242 0 250C4 242 9 236 18 233C42 226 60 208 60 180C60 150 40 128 9 126V112ZM0 158.5A28 28 0 1 1 0 201.5A28 28 0 1 1 0 158.5Z"/></g><g id="key-side"><path d="M-9 -204h18v324h-18zM0 -190h17v80h-17zM17 -182h30v9h-30zM47 -195h9v35h-9zM17 -127h30v9h-30zM47 -140h9v35h-9zM-19 90h38v6h-38zM-19 103h38v6h-38z"/><path fill-rule="evenodd" d="M-9 112V126C-40 128-60 150-60 180C-60 208-42 226-18 233C-9 236-4 242 0 250C4 242 9 236 18 233C42 226 60 208 60 180C60 150 40 128 9 126V112ZM0 158.5A28 28 0 1 1 0 201.5A28 28 0 1 1 0 158.5Z"/></g></defs>
+                    <g class="key" data-key="0" transform="rotate(60)"><g class="fan"><g class="spin"><use href="#key-side" class="edge"/><use href="#key-side" class="face"/></g></g></g>
+                    <g class="key" data-key="2" transform="rotate(-60) scale(-1 1)"><g class="fan"><g class="spin"><use href="#key-side" class="edge"/><use href="#key-side" class="face"/></g></g></g>
+                    <g class="key" data-key="1"><g><g class="spin"><use href="#key-mid" class="edge"/><use href="#key-mid" class="face"/></g></g></g>
+                </svg>
+                <div class="holders" role="group" aria-label="Try 2-of-3 threshold signing">
+                    <button type="button" aria-pressed="false">Phone</button>
+                    <button type="button" aria-pressed="false">Desktop</button>
+                    <button type="button" aria-pressed="false">Hardware</button>
                 </div>
-            </section>
-
-            <section class="section fade-in-section" id="services" style="background:linear-gradient(135deg,#1a1a1a 0%,#0d1117 50%,#161b22 100%);padding:60px 0">
-                <div class="container">
-                    <div class="fade-in-up">
-                        <div class="row">
-                            <div class="col-lg-8 offset-lg-2">
-                                <h2 class="section-title text-center">Our Services</h2>
-                                <div class="section-title-border mt-3"></div>
-                                <div class="section-subtitle text-center pt-4 font-secondary" style="color:#B3B3B3">
-                                    Software development, key management, auditing, and infrastructure since 2018.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="services-container">
-                        <div class="row mt-5" id="services-grid"></div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="section" id="who-we-are" style="background:linear-gradient(135deg,#1a1a1a 0%,#0d1117 50%,#161b22 100%);padding:60px 0">
-                <div class="container">
-                    <div class="row justify-content-center">
-                        <div class="col-lg-10 text-center">
-                            <h2 class="section-title text-white">Who We Are</h2>
-                            <div class="section-title-border mt-3"></div>
-                            <p class="section-subtitle text-center pt-4 mb-5" style="max-width:900px;margin-left:auto;margin-right:auto">
-                                Founded by cybersecurity veterans with 30+ years of combined experience. We build privacy-first, high-performance infrastructure for Bitcoin, Lightning, and Nostr. Open source. Self-hostable. No vendor lock-in.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="row mt-4" id="highlights-grid"></div>
-                </div>
-            </section>
-
-            <section class="section" id="technology" style="background:linear-gradient(135deg,#1a1a1a 0%,#0d1117 50%,#161b22 100%);padding:60px 0">
-                <div class="container">
-                    <div class="row justify-content-center">
-                        <div class="col-lg-8 text-center">
-                            <h2 class="section-title text-white">Our Products</h2>
-                            <div class="section-title-border mt-3"></div>
-                            <p class="section-subtitle text-muted mt-3">All MIT licensed</p>
-                        </div>
-                    </div>
-                    <div class="row mt-4 justify-content-center" id="products-grid"></div>
-                </div>
-            </section>
-
-            <section class="section" id="contributions" style="background:linear-gradient(135deg,#1a1a1a 0%,#0d1117 50%,#161b22 100%);padding:60px 0">
-                <div class="container">
-                    <div class="row justify-content-center">
-                        <div class="col-lg-8 text-center">
-                            <h2 class="section-title text-white">Community Contributions</h2>
-                            <div class="section-title-border mt-3"></div>
-                            <p id="contributions-stat" class="section-subtitle text-muted mt-3"></p>
-                        </div>
-                    </div>
-                    <div class="row mt-4 justify-content-center">
-                        <div class="col-lg-10" id="contributions-accordion"></div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="section" id="team" style="background:linear-gradient(135deg,#1a1a1a 0%,#0d1117 50%,#161b22 100%);padding:60px 0">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-lg-8 offset-lg-2">
-                            <h2 class="section-title text-center">Meet Our Team</h2>
-                            <div class="section-title-border mt-3"></div>
-                        </div>
-                    </div>
-                    <div class="margin-above-sub"></div>
-                    <div class="row" id="team-grid"></div>
-                </div>
-            </section>
-
-            <section class="section" id="resources" style="background:linear-gradient(135deg,#1a1a1a 0%,#0d1117 50%,#161b22 100%);padding:60px 0">
-                <div class="container">
-                    <div class="row justify-content-center">
-                        <div class="col-lg-8 text-center">
-                            <h2 class="section-title text-white">From the Blog</h2>
-                            <div class="section-title-border mt-3"></div>
-                            <p class="section-subtitle mx-auto mt-3" style="color:#B3B3B3">
-                                Notes on Bitcoin security, Lightning, and Nostr from the team.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="row mt-4" id="resources-grid"></div>
-                    <div class="row mt-5">
-                        <div class="col-lg-12 text-center">
-                            <div class="newsletter-signup p-4 bg-primary rounded text-white">
-                                <h4 class="mb-3">Subscribe to the blog</h4>
-                                <p class="mb-4">New posts on Bitcoin security, Lightning, and Nostr, straight to your inbox.</p>
-                                <a href="https://privkey.substack.com/" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-lg">Subscribe</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="section" id="contact" style="background:linear-gradient(135deg,#1a1a1a 0%,#0d1117 50%,#161b22 100%);padding:60px 0">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-lg-8 offset-lg-2">
-                            <h2 class="section-title text-center">Get In Touch</h2>
-                            <div class="section-title-border mt-3"></div>
-                            <div class="section-subtitle text-center pt-4 font-secondary" style="color:#B3B3B3">
-                                Schedule a consultation to discuss your security requirements.
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="mt-4 pt-4">
-                                <div class="contact-info-box p-4 mb-4" style="background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.3);max-width:280px">
-                                    <div class="mb-4">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <i class="mdi mdi-map-marker text-success me-2" style="font-size:1.2rem"></i>
-                                            <span class="h5 text-white mb-0">Office Address</span>
-                                        </div>
-                                        <span class="text-white-50 ms-4">Tampa, Florida, USA</span>
-                                    </div>
-                                    <div>
-                                        <div class="d-flex align-items-center mb-2">
-                                            <i class="mdi mdi-clock-outline text-success me-2" style="font-size:1.2rem"></i>
-                                            <span class="h5 text-white mb-0">Working Hours</span>
-                                        </div>
-                                        <div class="text-white-50 ms-4">
-                                            <div>9:00 AM To 4:00 PM EST</div>
-                                            <small>Monday - Friday</small>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div style="background:white;border-radius:8px;padding:1rem;display:inline-block;margin-top:1rem;box-shadow:0 6px 20px rgba(255,255,255,0.3);border:2px solid white">
-                                    <a href="https://www.designrush.com/agency/cybersecurity/florida">
-                                        <img src="assets/images/cybersecurity-companies.png" alt="Top Florida Cybersecurity Companies Rankings" style="display:block;max-width:200px">
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-8">
-                            <div class="custom-form mt-4 pt-4">
-                                <div class="calendar-widget mb-5 p-4" style="background:rgba(39,174,96,0.1);border-radius:12px;border:1px solid rgba(39,174,96,0.3)">
-                                    <h5 class="text-white mb-3"><i class="mdi mdi-calendar-clock me-2"></i>Schedule a Demo</h5>
-                                    <a href="https://privkey.setmore.com" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="background:#27ae60;border-color:#27ae60">
-                                        <i class="mdi mdi-calendar-plus me-2"></i>Book Now
-                                    </a>
-                                </div>
-                                <div id="form-status" class="mb-4" style="display:none"></div>
-                                <form id="contact-form" novalidate>
-                                    <div aria-hidden="true" class="form-field-hp"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
-                                    <div class="row">
-                                        <div class="col-lg-6 col-md-6 col-sm-12">
-                                            <label class="text-white">Name</label>
-                                            <input required name="name" id="name" type="text" class="form-control contact-form-input contact-form-dark" placeholder="Your name*">
-                                            <div class="invalid-feedback" id="name-error"></div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-12">
-                                            <label class="text-white">Email</label>
-                                            <input required name="email" id="email" type="email" class="form-control contact-form-input contact-form-dark" placeholder="Your email*">
-                                            <div class="invalid-feedback" id="email-error"></div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-lg-12">
-                                            <label class="text-white">How did you hear about us?</label>
-                                            <select required name="referral" id="referral" class="form-control contact-form-input contact-form-dark">
-                                                <option>GitHub</option>
-                                                <option>Nostr</option>
-                                                <option>X</option>
-                                                <option>Search Engine</option>
-                                                <option>Referral</option>
-                                                <option>Conference/Event</option>
-                                                <option>Other</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-lg-12">
-                                            <label class="text-white">Message</label>
-                                            <textarea required name="comments" id="comments" rows="4" class="form-control contact-form-input contact-form-dark" placeholder="Please describe your requirements..."></textarea>
-                                            <div class="invalid-feedback" id="comments-error"></div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-lg-12 text-end">
-                                            <button type="submit" id="submit-btn" class="submitBnt btn btn-primary" style="min-width:140px">Send Message</button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <section class="contact-social bg-footer-img" style="position:relative;padding:80px 0;background-size:cover;background-position:center;background-attachment:fixed">
-            <div class="bg-overlay" style="background:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5));opacity:0.7;position:absolute;top:0;left:0;right:0;bottom:0;z-index:0"></div>
-            <div class="footer-particles"></div>
-            <div class="container" style="position:relative;z-index:2">
-                <div class="row align-items-center">
-                    <div class="col-lg-12 text-center mb-3">
-                        <h2 class="footer-title mb-2" style="font-size:2.5rem;font-weight:700;color:#ffffff">Connect with <span class="gradient-text">PrivKey</span></h2>
-                        <p style="color:#B3B3B3;font-size:1.1rem;margin-bottom:1rem">Your keys, your stack</p>
-                    </div>
-                </div>
-                <div class="row align-items-stretch justify-content-center" style="gap:1.5rem">
-                    <div class="col-lg-4 col-xl-4 text-center mb-4 mb-lg-0 d-flex justify-content-end">
-                        <div class="footer-card">
-                            <h4 style="color:#27ae60;font-size:1.3rem;margin-bottom:1rem;font-weight:600">Follow Us</h4>
-                            <ul class="social-icons-list">
-                                <li class="list-inline-item"><a href="https://facebook.com/privkeyllc" class="social-icon"><i class="mdi mdi-facebook"></i></a></li>
-                                <li class="list-inline-item"><a href="https://x.com/privkey_io" class="social-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
-                                <li class="list-inline-item"><a href="https://www.linkedin.com/company/privkeyllc/" class="social-icon"><i class="mdi mdi-linkedin"></i></a></li>
-                                <li class="list-inline-item"><a href="https://www.instagram.com/privkey_io/" class="social-icon"><i class="mdi mdi-instagram"></i></a></li>
-                                <li class="list-inline-item"><a href="https://github.com/privkeyio" class="social-icon"><i class="mdi mdi-github-circle"></i></a></li>
-                            </ul>
-                            <p class="copy-rights mb-0" style="color:#B3B3B3;font-size:0.95rem"><span id="current-year"></span> © PrivKey LLC. All rights reserved.</p>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-xl-4 text-center text-lg-start d-flex justify-content-center justify-content-lg-start">
-                        <div class="footer-card">
-                            <h4 style="color:#27ae60;font-size:1.3rem;margin-bottom:1rem;font-weight:600;text-align:center">Get In Touch</h4>
-                            <div class="contact-info" style="text-align:center">
-                                <p class="contact-item mb-2"><a href="tel:+19292600738" class="mail-cellphone"><i class="pe-7s-call" style="font-size:24px;margin-right:12px;color:#27ae60"></i><span>+1 929 260 0738</span></a></p>
-                                <p class="contact-item mb-0"><a href="mailto:information@privkey.io" class="mail-cellphone"><i class="pe-7s-mail-open" style="font-size:24px;margin-right:12px;color:#27ae60"></i><span>information@privkey.io</span></a></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <output>Three keys. Turn any two to sign.</output>
             </div>
+            <p class="proof">Merged fixes in Bitcoin Core, Bitcoin Knots, Core Lightning, LDK, and BDK. <a href="#contributions">See the record</a></p>
         </section>
-    </div>
 
-    <div class="modal fade" id="serviceModal" tabindex="-1" aria-labelledby="serviceModalLabel">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content" style="background-color:#1a1a1a;color:white">
-                <div class="modal-header" style="border-bottom:1px solid #27ae60">
-                    <h5 class="modal-title" id="serviceModalLabel" style="color:#27ae60"></h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body" id="serviceModalBody"></div>
+        <section class="band services" id="services">
+            <h2>Services</h2>
+            <p class="intro">Software development, key management, auditing, and infrastructure since 2018.</p>
+            <div class="rows" id="services-list"></div>
+        </section>
+
+        <section class="band field" id="technology">
+            <h2>Products</h2>
+            <p class="intro">All MIT licensed. <a href="https://github.com/privkeyio" target="_blank" rel="noopener noreferrer">Explore all our open source work</a></p>
+            <div id="products"></div>
+        </section>
+
+        <section class="band ledger" id="contributions">
+            <h2 class="tally" id="contributions-stat">Community contributions</h2>
+            <div class="rows" id="contributions-list"></div>
+        </section>
+
+        <section class="band" id="who-we-are">
+            <div class="about">
+                <h2>Who we are</h2>
+                <p class="intro">Founded by cybersecurity veterans with 30+ years of combined experience. We build privacy-first, high-performance infrastructure for Bitcoin, Lightning, and Nostr. Open source. Self-hostable. No vendor lock-in.</p>
             </div>
-        </div>
-    </div>
+            <dl class="values" id="highlights"></dl>
+            <div class="team" id="team"></div>
+        </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
-    <script src="assets/js/main.js"></script>
+        <section class="band field" id="resources">
+            <h2>From the blog</h2>
+            <p class="intro">Notes on Bitcoin security, Lightning, and Nostr from the team.</p>
+            <div class="rows" id="posts"></div>
+            <a href="https://privkey.substack.com/" target="_blank" rel="noopener noreferrer" class="button blog-cta">Subscribe by email</a>
+        </section>
+
+        <section class="band contact" id="contact">
+            <div>
+                <h2>Get in touch</h2>
+                <p class="intro">Schedule a consultation to discuss your security requirements, or send a message.</p>
+                <dl class="facts">
+                    <dt>Book a time</dt>
+                    <dd><a href="https://privkey.setmore.com" target="_blank" rel="noopener noreferrer">privkey.setmore.com</a></dd>
+                    <dt>Email</dt>
+                    <dd><a href="mailto:information@privkey.io">information@privkey.io</a></dd>
+                    <dt>Phone</dt>
+                    <dd><a href="tel:+19292600738">+1 929 260 0738</a></dd>
+                    <dt>Office</dt>
+                    <dd>Tampa, Florida, USA<br>Monday to Friday, 9:00 AM to 4:00 PM EST</dd>
+                </dl>
+                <a class="badge" href="https://www.designrush.com/agency/cybersecurity/florida"><img src="assets/images/cybersecurity-companies.png" alt="Top Florida Cybersecurity Companies Rankings" width="130" height="157" loading="lazy"></a>
+            </div>
+            <form id="contact-form">
+                <div class="trap" aria-hidden="true"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+                <label>Name <input name="name" required minlength="2" autocomplete="name"></label>
+                <label>Email <input name="email" type="email" required pattern="[^\s@]+@[^\s@]+\.[^\s@]+" autocomplete="email"></label>
+                <label>How did you hear about us?
+                    <select name="referral">
+                        <option>GitHub</option>
+                        <option>Nostr</option>
+                        <option>X</option>
+                        <option>Search Engine</option>
+                        <option>Referral</option>
+                        <option>Conference/Event</option>
+                        <option>Other</option>
+                    </select>
+                </label>
+                <label>What do you need? <textarea name="comments" rows="6" required minlength="10"></textarea></label>
+                <button class="button">Send message</button>
+                <output></output>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <div>
+            <img src="assets/brand/privkey-logo-white.svg?v=2" width="1200" height="572" alt="PrivKey LLC, Clavis Privata" loading="lazy">
+        </div>
+        <div>
+            <p>Your keys, your stack.</p>
+            <ul class="social">
+                <li><a href="https://github.com/privkeyio">GitHub</a></li>
+                <li><a href="https://x.com/privkey_io">X</a></li>
+                <li><a href="https://www.linkedin.com/company/privkeyllc/">LinkedIn</a></li>
+                <li><a href="https://www.instagram.com/privkey_io/">Instagram</a></li>
+                <li><a href="https://facebook.com/privkeyllc">Facebook</a></li>
+            </ul>
+            <p>© <span id="current-year">2026</span> PrivKey LLC. All rights reserved.</p>
+        </div>
+    </footer>
 </body>
 </html>
