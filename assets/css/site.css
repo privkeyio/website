@@ -152,6 +152,17 @@ footer { display: grid; gap: 28px; padding: clamp(120px, 18vw, 240px) var(--gutt
 footer .social { margin-bottom: 14px; }
 footer img { width: 200px; height: auto; }
 
+@supports not selector(:popover-open) {
+    @media (max-width: 999px) {
+        .menu { display: none; }
+        .bar { position: static; flex-wrap: wrap; height: auto; padding-block: 8px; }
+        .bar nav { display: flex; flex-wrap: wrap; gap: 0 20px; max-height: none; padding: 0; background: none; }
+        .bar nav a { border: 0; font-size: 1rem; }
+        .bar nav .button { display: none; }
+        .hero { margin-top: 0; padding-top: 24px; }
+    }
+}
+
 @media (max-width: 480px) {
     .button { padding-inline: 16px; }
 }

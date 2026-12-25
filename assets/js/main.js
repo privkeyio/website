@@ -1,6 +1,5 @@
 'use strict';
 
-const FORM_ENDPOINT = 'https://formspree.io/f/mwkwqwkl';
 const FEED = 'https://api.rss2json.com/v1/api.json?rss_url=https://privkey.substack.com/feed';
 
 const merged = repo => `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago`;
@@ -202,7 +201,7 @@ function renderAbout() {
 }
 
 function safePostUrl(url) {
-    return /^https:\/\/([\w-]+\.)*substack\.com\/[\w\-./?=&%]*$/.test(url) ? escapeHtml(url) : 'https://privkey.substack.com/';
+    return /^https:\/\/privkey\.substack\.com\/[\w\-./?=&%]*$/.test(url) ? escapeHtml(url) : 'https://privkey.substack.com/';
 }
 
 async function renderPosts() {
@@ -247,7 +246,12 @@ function initContactForm() {
     const say = (text, bad) => { output.textContent = text; output.classList.toggle('bad', !!bad); };
     let sent = [];
 
-    button.addEventListener('click', () => fields.forEach(f => { f.value = f.value.trim(); }));
+    // Native minlength ignores values set by script, so the trimmed length is checked here.
+    button.addEventListener('click', () => fields.forEach(f => {
+        f.value = f.value.trim();
+        f.setCustomValidity(f.value && f.value.length < f.minLength ? `Please enter at least ${f.minLength} characters.` : '');
+    }));
+    form.addEventListener('input', e => e.target.setCustomValidity(''));
     form.addEventListener('submit', async e => {
         e.preventDefault();
         if (form.elements._gotcha.value) return;
@@ -262,7 +266,7 @@ function initContactForm() {
         button.textContent = 'Sending...';
         let wait = 0;
         try {
-            const res = await fetch(FORM_ENDPOINT, { method: 'POST', body, headers: { Accept: 'application/json' } });
+            const res = await fetch(form.action, { method: 'POST', body, headers: { Accept: 'application/json' } });
             if (res.status === 429) {
                 wait = parseInt(res.headers.get('Retry-After'), 10) || 60;
                 say(`Server rate limit reached. Please wait ${wait} seconds.`, true);
@@ -284,5 +288,7 @@ renderAbout();
 renderPosts();
 initSigner();
 initContactForm();
-$('#nav').addEventListener('click', e => { if (e.target.closest('a')) $('#nav').hidePopover(); });
+const closeMenu = () => $('#nav').hidePopover?.();
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+matchMedia('(min-width: 1000px)').addEventListener('change', closeMenu);
 $('#current-year').textContent = new Date().getFullYear();

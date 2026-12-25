@@ -53,7 +53,7 @@
             float age = max(pulse, 0.);
             float reach = distance(screen * vec2(aspect, 1.), origin * vec2(aspect, 1.)) - pulse * .95;
             float ring = exp(-reach * reach * 40.) * exp(-age * .6) * step(0., pulse) * power;
-            float lit = smoothstep(.25, -.35, reach) * power * (.45 + .35 * exp(-age * .5));
+            float lit = (1. - smoothstep(-.35, .25, reach)) * power * (.45 + .35 * exp(-age * .5));
 
             vec2 away = (screen - .5 - pointer * .5) * vec2(aspect, 1.);
             float cursor = exp(-9. * dot(away, away)) * .35 * wide;
@@ -103,6 +103,7 @@
 
     function draw(now) {
         frame = 0;
+        if (!ready || gl.isContextLost()) return;
         pointer.forEach((v, i) => { pointer[i] += (target[i] - v) * .05; });
         power += ((signed ? 1 : 0) - power) * (signed ? .2 : .04);
         if (still.matches) power = signed ? 1 : 0;
@@ -121,6 +122,7 @@
 
     const image = new Image();
     image.onload = () => {
+        if (gl.isContextLost()) return;
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, image);

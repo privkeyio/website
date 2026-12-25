@@ -71,15 +71,16 @@ test('blog posts render as text with trusted links only', async ({ page }) => {
     await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [
         { title: 'One <img src=x onerror=alert(1)>', link: 'https://privkey.substack.com/p/one', pubDate: '2026-11-10 12:00:00', description: '<p>Keys &amp; coins</p>' },
         { title: 'Two', link: 'javascript:alert(1)', pubDate: '2026-11-09 12:00:00', description: 'x' },
-        { title: 'Three', link: 'https://substack.com.evil.example/p', pubDate: '2026-11-08 12:00:00', description: 'x' }
+        { title: 'Three', link: 'https://privkey.substack.com.evil.example/p', pubDate: '2026-11-08 12:00:00', description: 'x' },
+        { title: 'Four', link: 'https://other.substack.com/p/x', pubDate: '2026-11-07 12:00:00', description: 'x' }
     ] } }));
     await page.goto('/index.html');
     const posts = page.locator('#posts .post');
-    await expect(posts).toHaveCount(3);
+    await expect(posts).toHaveCount(4);
     await expect(posts.first()).toContainText('One <img src=x onerror=alert(1)>');
     await expect(posts.first()).toContainText('Keys & coins');
     await expect(posts.locator('img')).toHaveCount(0);
-    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://privkey.substack.com/p/one', 'https://privkey.substack.com/', 'https://privkey.substack.com/']);
+    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://privkey.substack.com/p/one', 'https://privkey.substack.com/', 'https://privkey.substack.com/', 'https://privkey.substack.com/']);
 });
 
 test('contact form validates, then sends', async ({ page }) => {
@@ -88,6 +89,13 @@ test('contact form validates, then sends', async ({ page }) => {
     await page.goto('/index.html');
     const send = page.getByRole('button', { name: 'Send message' });
     await page.getByLabel('Name').fill('   ');
+    await send.click();
+    expect(sent).toHaveLength(0);
+    await page.getByLabel('Name').fill(' A ');
+    await page.getByLabel('Email').fill('satoshi@example.com');
+    await page.getByLabel('What do you need?').fill('  short  ');
+    await send.click();
+    await page.getByLabel('Name').fill('Satoshi');
     await send.click();
     expect(sent).toHaveLength(0);
     await page.getByLabel('Name').fill('Satoshi');
@@ -152,4 +160,23 @@ test('skyline scene runs, and stays still for reduced motion', async ({ page }) 
     await page.reload();
     await expect(page.locator('.city')).toHaveClass(/live/);
     await expect.poll(frames).toBe(0);
+});
+
+test('skyline falls back to the photo when the WebGL context is lost', async ({ page }) => {
+    await page.goto('/index.html');
+    const city = page.locator('.city');
+    await expect(city).toHaveClass(/live/);
+    await city.evaluate(c => c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext());
+    await expect(city).not.toHaveClass(/live/);
+    await page.waitForTimeout(300);
+    await expect(city).not.toHaveClass(/live/);
+});
+
+test('menu closes when the screen grows to desktop width', async ({ page }) => {
+    test.skip(page.viewportSize().width >= 1000, 'small screens only');
+    await page.goto('/index.html');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await expect.poll(() => page.locator('#nav').evaluate(n => n.matches(':popover-open'))).toBe(false);
+    await expect(page.locator('#nav')).toBeVisible();
 });
