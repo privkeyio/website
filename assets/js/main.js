@@ -201,20 +201,35 @@ function renderAbout() {
 }
 
 function safePostUrl(url) {
-    return /^https:\/\/privkey\.substack\.com\/[\w\-./?=&%]*$/.test(url) ? escapeHtml(url) : 'https://privkey.substack.com/';
+    return /^https:\/\/privkey\.substack\.com\/[\w\-./?=&%#\p{L}\p{M}\p{N}]*$/u.test(url) ? escapeHtml(url) : 'https://privkey.substack.com/';
+}
+
+function clip(str, max = 120) {
+    const chars = [...str];
+    return chars.length > max ? chars.slice(0, max).join('').trimEnd() + '...' : str;
+}
+
+function excerpt(html) {
+    if (typeof html !== 'string') return '';
+    // Deeply nested markup can freeze the parser, so only the start is read.
+    const { body } = new DOMParser().parseFromString(html.slice(0, 5000), 'text/html');
+    body.querySelectorAll('style, script').forEach(e => e.remove());
+    return clip(body.textContent.trim());
+}
+
+function postDate(value) {
+    const date = new Date(String(value).replace(' ', 'T'));
+    return isNaN(date) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 async function renderPosts() {
     const posts = $('#posts');
     posts.innerHTML = '<p class="loading">Loading posts...</p>';
     try {
-        const { status, items } = await (await fetch(FEED)).json();
-        if (status !== 'ok' || !items?.length) throw new Error('feed unavailable');
-        posts.innerHTML = each(items.slice(0, 6), p => {
-            const text = new DOMParser().parseFromString(p.description, 'text/html').body.textContent.trim();
-            const date = new Date(p.pubDate.replace(' ', 'T')).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-            return link(safePostUrl(p.link), `<time>${date}</time><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(text.length > 120 ? text.slice(0, 120).trimEnd() + '...' : text)}</p>`, 'post');
-        });
+        const { status, items } = await (await fetch(FEED, { signal: AbortSignal.timeout?.(10000) })).json();
+        const valid = items.filter(p => typeof p?.title === 'string' && p.title.trim());
+        if (status !== 'ok' || !valid.length) throw new Error('feed unavailable');
+        posts.innerHTML = each(valid.slice(0, 6), p => link(safePostUrl(p.link), `<time>${postDate(p.pubDate)}</time><h3>${escapeHtml(clip(p.title.trim()))}</h3><p>${escapeHtml(excerpt(p.description))}</p>`, 'post'));
     } catch {
         posts.innerHTML = `<p class="loading">${link('https://privkey.substack.com/', 'Read the posts on Substack')}</p>`;
     }
@@ -244,12 +259,13 @@ function initContactForm() {
     const form = $('#contact-form'), button = form.querySelector('button'), output = form.querySelector('output');
     const fields = ['name', 'email', 'comments'].map(n => form.elements[n]);
     const say = (text, bad) => { output.textContent = text; output.classList.toggle('bad', !!bad); };
+    const lock = on => fields.forEach(f => { f.readOnly = on; });
     let sent = [];
 
     // Native minlength ignores values set by script, so the trimmed length is checked here.
     button.addEventListener('click', () => fields.forEach(f => {
         f.value = f.value.trim();
-        f.setCustomValidity(f.value && f.value.length < f.minLength ? `Please enter at least ${f.minLength} characters.` : '');
+        f.setCustomValidity(f.value && f.value.replace(/\p{Cf}/gu, '').length < f.minLength ? `Please enter at least ${f.minLength} characters.` : '');
     }));
     form.addEventListener('input', e => e.target.setCustomValidity(''));
     form.addEventListener('submit', async e => {
@@ -257,27 +273,33 @@ function initContactForm() {
         if (form.elements._gotcha.value) return;
         sent = sent.filter(t => Date.now() - t < 60000);
         if (sent.length >= 3) return say('Too many requests. Please wait a moment.', true);
-        sent.push(Date.now());
 
         const body = new FormData();
-        for (const f of fields) body.append(f.name, escapeHtml(f.value));
+        for (const f of fields) body.append(f.name, f.value);
         body.append('Referral', form.elements.referral.value);
         button.disabled = true;
         button.textContent = 'Sending...';
+        lock(true);
+        say('');
         let wait = 0;
         try {
-            const res = await fetch(form.action, { method: 'POST', body, headers: { Accept: 'application/json' } });
+            const res = await fetch(form.action, { method: 'POST', body, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout?.(20000) });
             if (res.status === 429) {
-                wait = parseInt(res.headers.get('Retry-After'), 10) || 60;
+                wait = Math.min(Math.max(parseInt(res.headers.get('Retry-After'), 10) || 60, 1), 3600);
                 say(`Server rate limit reached. Please wait ${wait} seconds.`, true);
             } else if (res.ok) {
+                sent.push(Date.now());
                 form.reset();
                 say('Thank you! Your message has been sent.');
             } else throw new Error(res.status);
-        } catch {
-            say('Sorry, there was an error. Please try again.', true);
+        } catch (err) {
+            const late = err.name === 'TimeoutError';
+            if (late) sent.push(Date.now());
+            say(late ? 'No reply yet. Your message may have been sent, so please email us before sending it again.' : 'Sorry, there was an error. Please try again.', true);
         }
-        setTimeout(() => { button.disabled = false; button.textContent = 'Send message'; }, wait * 1000);
+        lock(false);
+        button.textContent = 'Send message';
+        setTimeout(() => { button.disabled = false; }, wait * 1000);
     });
 }
 

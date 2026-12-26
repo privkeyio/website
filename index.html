@@ -176,8 +176,8 @@
             </div>
             <form id="contact-form" method="POST" action="https://formspree.io/f/mwkwqwkl">
                 <div class="trap" aria-hidden="true"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
-                <label>Name <input name="name" required minlength="2" autocomplete="name"></label>
-                <label>Email <input name="email" type="email" required pattern="[^\s@]+@[^\s@]+\.[^\s@]+" autocomplete="email"></label>
+                <label>Name <input name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
+                <label>Email <input name="email" type="email" required maxlength="254" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" autocomplete="email"></label>
                 <label>How did you hear about us?
                     <select name="referral">
                         <option>GitHub</option>
@@ -189,7 +189,7 @@
                         <option>Other</option>
                     </select>
                 </label>
-                <label>What do you need? <textarea name="comments" rows="6" required minlength="10"></textarea></label>
+                <label>What do you need? <textarea name="comments" rows="6" required minlength="10" maxlength="5000"></textarea></label>
                 <button class="button">Send message</button>
                 <output></output>
             </form>

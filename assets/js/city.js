@@ -90,15 +90,19 @@
 
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const target = [0, 0], pointer = [0, 0];
-    let origin = [.5, .5], signedAt = -1e6, signed = false, power = 0, frame = 0, ready = false, visible = true;
+    let origin = [.5, .5], signedAt = -1e6, signed = document.querySelectorAll('.holders [aria-pressed=true]').length >= 2, power = 0, frame = 0, ready = false, visible = true;
 
     function resize() {
         const scale = Math.min(devicePixelRatio, 1.5);
-        canvas.width = Math.round(canvas.clientWidth * scale);
-        canvas.height = Math.round(canvas.clientHeight * scale);
+        const width = Math.round(canvas.clientWidth * scale), height = Math.round(canvas.clientHeight * scale);
+        if (canvas.width === width && canvas.height === height) return;
+        canvas.width = width;
+        canvas.height = height;
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(uniform.size, canvas.width, canvas.height);
-        start();
+        // Resizing clears the canvas, so redraw before the browser paints it.
+        cancelAnimationFrame(frame);
+        draw(performance.now());
     }
 
     function draw(now) {
@@ -127,12 +131,13 @@
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, image);
         for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, value);
+        if (gl.getError()) return;
         ready = true;
         new ResizeObserver(resize).observe(canvas);
     };
     image.src = 'assets/images/new-york-city.webp';
 
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; start(); }).observe(hero);
+    new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; start(); }).observe(hero);
     canvas.addEventListener('webglcontextlost', () => { ready = false; canvas.classList.remove('live'); });
     still.addEventListener('change', start);
     hero.addEventListener('pointermove', e => {

@@ -2,6 +2,13 @@ import { test, expect } from '@playwright/test';
 
 const FEED = 'https://api.rss2json.com/**';
 const FORM = 'https://formspree.io/**';
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Retry-After' };
+
+async function fillForm(page, name = 'Satoshi') {
+    await page.getByLabel('Name').fill(name);
+    await page.getByLabel('Email').fill('satoshi@example.com');
+    await page.getByLabel('What do you need?').fill('A review of our custody setup.');
+}
 
 test.beforeEach(async ({ context }) => {
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.request().isNavigationRequest() ? route.fulfill({ body: '' }) : route.abort());
@@ -83,6 +90,34 @@ test('blog posts render as text with trusted links only', async ({ page }) => {
     expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://privkey.substack.com/p/one', 'https://privkey.substack.com/', 'https://privkey.substack.com/', 'https://privkey.substack.com/']);
 });
 
+test('malformed posts are skipped or trimmed, not shown broken', async ({ page }) => {
+    await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [
+        null,
+        { title: null, description: 'x' },
+        { title: {}, description: 'x' },
+        { title: 'Bare', link: 'https://privkey.substack.com/p/café#notes', pubDate: 'nope', description: null },
+        { title: 'Long title '.repeat(50), link: 'https://privkey.substack.com/p/a"b', description: `<p>a${'😀'.repeat(200)}</p>` },
+        { title: 'Styled', link: 'https://privkey.substack.com@evil.example/', pubDate: '2026-11-07 12:00:00', description: '<p>Hi</p><style>.leak{}</style><script>leak()</script>' }
+    ] } }));
+    await page.goto('/index.html');
+    const posts = page.locator('#posts .post');
+    await expect(posts).toHaveCount(3);
+    expect(await page.locator('#posts').innerText()).not.toMatch(/undefined|null|\[object|Invalid|leak/);
+    expect((await posts.nth(1).locator('h3').innerText()).length).toBeLessThanOrEqual(123);
+    await expect(posts.nth(1).locator('p')).toContainText('😀...');
+    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://privkey.substack.com/p/caf%C3%A9#notes', 'https://privkey.substack.com/', 'https://privkey.substack.com/']);
+});
+
+test('long unbroken words in a post do not widen the page', async ({ page }) => {
+    await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [{ title: 'x'.repeat(110), link: '', pubDate: '', description: `https://example.com/${'y'.repeat(90)}` }] } }));
+    await page.goto('/index.html');
+    await expect(page.locator('#posts .post')).toHaveCount(1);
+    for (const width of [320, 390, 1000]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `at ${width}px`).toBe(0);
+    }
+});
+
 test('contact form validates, then sends', async ({ page }) => {
     const sent = [];
     await page.route(FORM, route => { sent.push(route.request().postData()); return route.fulfill({ json: { ok: true }, headers: { 'Access-Control-Allow-Origin': '*' } }); });
@@ -108,14 +143,99 @@ test('contact form validates, then sends', async ({ page }) => {
 });
 
 test('contact form reports a rate limit and stays locked', async ({ page }) => {
-    await page.route(FORM, route => route.fulfill({ status: 429, json: {}, headers: { 'Access-Control-Allow-Origin': '*' } }));
+    let retry = {};
+    await page.route(FORM, route => route.fulfill({ status: 429, json: {}, headers: { ...CORS, ...retry } }));
+    await page.clock.install();
     await page.goto('/index.html');
-    await page.getByLabel('Name').fill('Satoshi');
-    await page.getByLabel('Email').fill('satoshi@example.com');
-    await page.getByLabel('What do you need?').fill('A review of our custody setup.');
-    await page.getByRole('button', { name: 'Send message' }).click();
-    await expect(page.locator('#contact-form output')).toContainText('Please wait 60 seconds');
-    await expect(page.locator('#contact-form button')).toBeDisabled();
+    await fillForm(page);
+    const button = page.locator('#contact-form button'), output = page.locator('#contact-form output');
+    await button.click();
+    await expect(output).toContainText('Please wait 60 seconds');
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveText('Send message');
+    await page.clock.fastForward(30000);
+    await expect(button).toBeDisabled();
+    await page.clock.fastForward(30000);
+    await expect(button).toBeEnabled();
+    retry = { 'Retry-After': '999999' };
+    await button.click();
+    await expect(output).toContainText('Please wait 3600 seconds');
+});
+
+test('contact form keeps the message after a failed send', async ({ page }) => {
+    let reply;
+    await page.route(FORM, route => reply(route));
+    await page.goto('/index.html');
+    await fillForm(page);
+    const button = page.locator('#contact-form button'), output = page.locator('#contact-form output');
+    const fail = route => route.fulfill({ status: 500, json: {}, headers: CORS });
+    for (reply of [route => route.abort(), fail, fail, fail]) {
+        await button.click();
+        await expect(output).toHaveText('Sorry, there was an error. Please try again.');
+        await expect(button).toBeEnabled();
+        await expect(page.getByLabel('What do you need?')).toHaveValue('A review of our custody setup.');
+    }
+    reply = route => route.fulfill({ json: { ok: true }, headers: CORS });
+    await button.click();
+    await expect(output).toHaveText('Thank you! Your message has been sent.');
+});
+
+test('contact form does not claim failure when the reply times out', async ({ page }) => {
+    await page.addInitScript(() => {
+        const timeout = AbortSignal.timeout.bind(AbortSignal);
+        AbortSignal.timeout = () => timeout(300);
+    });
+    await page.route(FORM, () => {});
+    await page.goto('/index.html');
+    await fillForm(page);
+    await page.locator('#contact-form button').click();
+    await expect(page.locator('#contact-form output')).toContainText('may have been sent');
+    await expect(page.locator('#contact-form button')).toBeEnabled();
+    await expect(page.getByLabel('Name')).toHaveValue('Satoshi');
+});
+
+test('contact form sends text unaltered and locks it while sending', async ({ page }) => {
+    let release, body;
+    const held = new Promise(done => { release = done; });
+    await page.route(FORM, async route => {
+        body = route.request().postData();
+        await held;
+        await route.fulfill({ json: { ok: true }, headers: CORS });
+    });
+    await page.goto('/index.html');
+    await fillForm(page, 'A & B <c>');
+    await page.locator('#contact-form button').click();
+    await expect(page.locator('#contact-form button')).toHaveText('Sending...');
+    await expect(page.getByLabel('What do you need?')).not.toBeEditable();
+    release();
+    await expect(page.locator('#contact-form output')).toHaveText('Thank you! Your message has been sent.');
+    await expect(page.getByLabel('What do you need?')).toBeEditable();
+    expect(body).toContain('A & B <c>');
+});
+
+test('contact form ignores bots and limits sends per minute', async ({ page }) => {
+    let requests = 0;
+    await page.route(FORM, route => { requests++; return route.fulfill({ json: { ok: true }, headers: CORS }); });
+    await page.goto('/index.html');
+    const button = page.locator('#contact-form button'), output = page.locator('#contact-form output');
+    const trap = value => page.locator('[name=_gotcha]').evaluate((f, v) => { f.value = v; }, value);
+    await fillForm(page);
+    await trap('bot');
+    await button.click();
+    await page.waitForTimeout(300);
+    await expect(output).toBeEmpty();
+    expect(requests).toBe(0);
+    await trap('');
+    for (let i = 1; i <= 3; i++) {
+        await fillForm(page);
+        await button.click();
+        await expect(output).toHaveText('Thank you! Your message has been sent.');
+        expect(requests).toBe(i);
+    }
+    await fillForm(page);
+    await button.click();
+    await expect(output).toHaveText('Too many requests. Please wait a moment.');
+    expect(requests).toBe(3);
 });
 
 test('menu opens, scrolls on a short screen, and closes after a link', async ({ page }) => {
@@ -160,6 +280,25 @@ test('skyline scene runs, and stays still for reduced motion', async ({ page }) 
     await page.reload();
     await expect(page.locator('.city')).toHaveClass(/live/);
     await expect.poll(frames).toBe(0);
+});
+
+test('skyline shows keys turned before it loads', async ({ page }) => {
+    let release;
+    const held = new Promise(done => { release = done; });
+    await page.route('**/city.js*', async route => { await held; await route.continue(); });
+    await page.addInitScript(() => {
+        window.values = [];
+        const set = WebGLRenderingContext.prototype.uniform1f;
+        WebGLRenderingContext.prototype.uniform1f = function (at, value) { window.values.push(value); return set.call(this, at, value); };
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/index.html', { waitUntil: 'commit' });
+    await expect(page.locator('#contributions-stat')).toContainText('shipped');
+    await page.getByRole('button', { name: 'Phone' }).click();
+    await page.getByRole('button', { name: 'Hardware' }).click();
+    release();
+    await expect(page.locator('.city')).toHaveClass(/live/);
+    expect(await page.evaluate(() => window.values.slice(0, 3))).toEqual([4, 5, 1]);
 });
 
 test('skyline falls back to the photo when the WebGL context is lost', async ({ page }) => {
