@@ -1,5 +1,15 @@
 import { test, expect } from '@playwright/test';
 
+const FEED = 'https://api.rss2json.com/**';
+const FORM = 'https://formspree.io/**';
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Retry-After' };
+
+async function fillForm(page, name = 'Satoshi') {
+    await page.getByLabel('Name').fill(name);
+    await page.getByLabel('Email').fill('satoshi@example.com');
+    await page.getByLabel('What do you need?').fill('A review of our custody setup.');
+}
+
 test.beforeEach(async ({ context }) => {
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.request().isNavigationRequest() ? route.fulfill({ body: '' }) : route.abort());
 });
@@ -9,95 +19,303 @@ test('renders without script errors or horizontal overflow', async ({ page }) =>
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('/index.html');
     await expect(page.locator('#contributions-stat')).toHaveText(/^\d+ contributions shipped across \d+ open-source projects$/);
+    await expect(page.locator('#posts a')).toHaveText('Read the posts on Substack');
+    await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+    for (const width of [320, 390, 699, 700, 999, 1000, 1100, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `at ${width}px`).toBe(0);
+    }
     expect(errors).toEqual([]);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBe(0);
 });
 
-test('products and contributions render their cards', async ({ page }) => {
+test('every section renders its data', async ({ page }) => {
     await page.goto('/index.html');
-    await expect(page.locator('#products-grid .opensource-item')).not.toHaveCount(0);
-    await expect(page.locator('#products-grid .ecosystem-component')).not.toHaveCount(0);
-    await expect(page.locator('#contributions-accordion .contribution-toggle')).not.toHaveCount(0);
+    for (const selector of ['#services-list details', '#products .keep .item', '#products .group .item', '#contributions-list details', '#highlights dt', '#team article']) {
+        await expect(page.locator(selector), selector).not.toHaveCount(0);
+    }
+    expect(await page.locator('body').innerText()).not.toMatch(/undefined|\[object/);
 });
 
-test('keyboard Enter on the Keep docs link follows it without toggling the panel', async ({ page, context }) => {
+test('services and contribution categories expand and collapse', async ({ page }) => {
     await page.goto('/index.html');
-    const docs = page.locator('.ecosystem-docs').first();
-    await docs.focus();
-    const popup = context.waitForEvent('page');
-    await page.keyboard.press('Enter');
-    expect((await popup).url()).toContain('docs.privkey.io');
-    await expect(page.locator('.ecosystem-components').first()).toBeHidden();
+    for (const [list, title, content] of [['#services-list', 'Security Auditing', '.more'], ['#contributions-list', 'Lightning', 'li']]) {
+        const details = page.locator(`${list} details`, { has: page.getByRole('heading', { name: title, exact: true }) });
+        const body = details.locator(content).first();
+        await expect(body).toBeHidden();
+        await details.locator('summary').click();
+        await expect(body).toBeVisible();
+        await details.locator('summary').click();
+        await expect(body).toBeHidden();
+    }
 });
 
-test('contribution categories expand and collapse', async ({ page }) => {
+test('signer needs two of three keys', async ({ page }) => {
     await page.goto('/index.html');
-    const toggle = page.locator('.contribution-toggle', { hasText: 'Lightning' });
-    const panel = page.locator(`#${await toggle.getAttribute('aria-controls')}`);
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(panel).toBeHidden();
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(panel.locator('.opensource-item').first()).toBeVisible();
-    await toggle.click();
-    await expect(panel).toBeHidden();
-});
-
-test('Keep ecosystem toggle stays inside the viewport and opens', async ({ page }) => {
-    await page.goto('/index.html');
-    const header = page.locator('.ecosystem-toggle').first();
-    const chevron = header.locator('.eco-chevron');
-    await chevron.scrollIntoViewIfNeeded();
-    const box = await chevron.boundingBox();
-    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
-    await chevron.click();
-    await expect(page.locator('.ecosystem-components').first()).toBeVisible();
+    const output = page.locator('#signer output');
+    await page.getByRole('button', { name: 'Phone' }).click();
+    await expect(output).toContainText('Turn one more');
+    await page.getByRole('button', { name: 'Hardware' }).click();
+    await expect(output).toContainText('Signed');
+    await expect(page.locator('.key.turned')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Phone' }).click();
+    await expect(output).toContainText('Turn one more');
 });
 
 test('external links are https and open safely', async ({ page }) => {
     await page.goto('/index.html');
-    const bad = await page.evaluate(() => [...document.querySelectorAll('#products-grid a, #contributions-accordion a, a[target="_blank"]')]
+    const bad = await page.evaluate(() => [...document.querySelectorAll('#products a, #contributions-list a, a[target="_blank"]')]
         .filter(a => !a.href.startsWith('https://') || (a.target === '_blank' && !/noopener/.test(a.rel)))
         .map(a => a.outerHTML.slice(0, 120)));
     expect(bad).toEqual([]);
 });
 
-test('mobile menu closes after following the external Docs link', async ({ page, context }) => {
-    test.skip(page.viewportSize().width >= 992, 'mobile menu only');
+test('in-page links point at real sections', async ({ page }) => {
     await page.goto('/index.html');
-    await page.locator('.navbar-toggler').click();
-    const menu = page.locator('#navbarCollapse');
-    await expect(menu).toHaveClass(/show/);
-    const popup = context.waitForEvent('page');
-    await menu.locator('a.mobile-nav-link', { hasText: 'Docs' }).click();
-    await popup;
-    await expect(menu).not.toHaveClass(/show/);
+    expect(await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].filter(a => !document.querySelector(a.hash)).map(a => a.hash))).toEqual([]);
 });
 
-test('mobile menu reaches its consultation button on a short screen', async ({ page }) => {
-    test.skip(page.viewportSize().width >= 992, 'mobile menu only');
-    await page.setViewportSize({ width: page.viewportSize().width, height: 560 });
+test('blog posts render as text with trusted links only', async ({ page }) => {
+    await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [
+        { title: 'One <img src=x onerror=alert(1)>', link: 'https://privkey.substack.com/p/one', pubDate: '2026-11-10 12:00:00', description: '<p>Keys &amp; coins</p>' },
+        { title: 'Two', link: 'javascript:alert(1)', pubDate: '2026-11-09 12:00:00', description: 'x' },
+        { title: 'Three', link: 'https://privkey.substack.com.evil.example/p', pubDate: '2026-11-08 12:00:00', description: 'x' },
+        { title: 'Four', link: 'https://other.substack.com/p/x', pubDate: '2026-11-07 12:00:00', description: 'x' }
+    ] } }));
     await page.goto('/index.html');
-    await page.locator('.navbar-toggler').click();
-    const cta = page.locator('#navbarCollapse .mobile-menu-consultation-btn');
+    const posts = page.locator('#posts .post');
+    await expect(posts).toHaveCount(4);
+    await expect(posts.first()).toContainText('One <img src=x onerror=alert(1)>');
+    await expect(posts.first()).toContainText('Keys & coins');
+    await expect(posts.locator('img')).toHaveCount(0);
+    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://privkey.substack.com/p/one', 'https://privkey.substack.com/', 'https://privkey.substack.com/', 'https://privkey.substack.com/']);
+});
+
+test('malformed posts are skipped or trimmed, not shown broken', async ({ page }) => {
+    await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [
+        null,
+        { title: null, description: 'x' },
+        { title: {}, description: 'x' },
+        { title: 'Bare', link: 'https://privkey.substack.com/p/café#notes', pubDate: 'nope', description: null },
+        { title: 'Long title '.repeat(50), link: 'https://privkey.substack.com/p/a"b', description: `<p>a${'😀'.repeat(200)}</p>` },
+        { title: 'Styled', link: 'https://privkey.substack.com@evil.example/', pubDate: '2026-11-07 12:00:00', description: '<p>Hi</p><style>.leak{}</style><script>leak()</script>' }
+    ] } }));
+    await page.goto('/index.html');
+    const posts = page.locator('#posts .post');
+    await expect(posts).toHaveCount(3);
+    expect(await page.locator('#posts').innerText()).not.toMatch(/undefined|null|\[object|Invalid|leak/);
+    expect((await posts.nth(1).locator('h3').innerText()).length).toBeLessThanOrEqual(123);
+    await expect(posts.nth(1).locator('p')).toContainText('😀...');
+    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://privkey.substack.com/p/caf%C3%A9#notes', 'https://privkey.substack.com/', 'https://privkey.substack.com/']);
+});
+
+test('long unbroken words in a post do not widen the page', async ({ page }) => {
+    await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [{ title: 'x'.repeat(110), link: '', pubDate: '', description: `https://example.com/${'y'.repeat(90)}` }] } }));
+    await page.goto('/index.html');
+    await expect(page.locator('#posts .post')).toHaveCount(1);
+    for (const width of [320, 390, 1000]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `at ${width}px`).toBe(0);
+    }
+});
+
+test('contact form validates, then sends', async ({ page }) => {
+    const sent = [];
+    await page.route(FORM, route => { sent.push(route.request().postData()); return route.fulfill({ json: { ok: true }, headers: { 'Access-Control-Allow-Origin': '*' } }); });
+    await page.goto('/index.html');
+    const send = page.getByRole('button', { name: 'Send message' });
+    await page.getByLabel('Name').fill('   ');
+    await send.click();
+    expect(sent).toHaveLength(0);
+    await page.getByLabel('Name').fill(' A ');
+    await page.getByLabel('Email').fill('satoshi@example.com');
+    await page.getByLabel('What do you need?').fill('  short  ');
+    await send.click();
+    await page.getByLabel('Name').fill('Satoshi');
+    await send.click();
+    expect(sent).toHaveLength(0);
+    await page.getByLabel('Name').fill('Satoshi');
+    await page.getByLabel('Email').fill('satoshi@example.com');
+    await page.getByLabel('What do you need?').fill('A review of our custody setup.');
+    await send.click();
+    await expect(page.locator('#contact-form output')).toHaveText('Thank you! Your message has been sent.');
+    expect(sent).toHaveLength(1);
+    for (const part of ['name="name"', 'Satoshi', 'name="Referral"', 'GitHub', 'custody setup']) expect(sent[0]).toContain(part);
+});
+
+test('contact form reports a rate limit and stays locked', async ({ page }) => {
+    let retry = {};
+    await page.route(FORM, route => route.fulfill({ status: 429, json: {}, headers: { ...CORS, ...retry } }));
+    await page.clock.install();
+    await page.goto('/index.html');
+    await fillForm(page);
+    const button = page.locator('#contact-form button'), output = page.locator('#contact-form output');
+    await button.click();
+    await expect(output).toContainText('Please wait 60 seconds');
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveText('Send message');
+    await page.clock.fastForward(30000);
+    await expect(button).toBeDisabled();
+    await page.clock.fastForward(30000);
+    await expect(button).toBeEnabled();
+    retry = { 'Retry-After': '999999' };
+    await button.click();
+    await expect(output).toContainText('Please wait 3600 seconds');
+});
+
+test('contact form keeps the message after a failed send', async ({ page }) => {
+    let reply;
+    await page.route(FORM, route => reply(route));
+    await page.goto('/index.html');
+    await fillForm(page);
+    const button = page.locator('#contact-form button'), output = page.locator('#contact-form output');
+    const fail = route => route.fulfill({ status: 500, json: {}, headers: CORS });
+    for (reply of [route => route.abort(), fail, fail, fail]) {
+        await button.click();
+        await expect(output).toHaveText('Sorry, there was an error. Please try again.');
+        await expect(button).toBeEnabled();
+        await expect(page.getByLabel('What do you need?')).toHaveValue('A review of our custody setup.');
+    }
+    reply = route => route.fulfill({ json: { ok: true }, headers: CORS });
+    await button.click();
+    await expect(output).toHaveText('Thank you! Your message has been sent.');
+});
+
+test('contact form does not claim failure when the reply times out', async ({ page }) => {
+    await page.addInitScript(() => {
+        const timeout = AbortSignal.timeout.bind(AbortSignal);
+        AbortSignal.timeout = () => timeout(300);
+    });
+    await page.route(FORM, () => {});
+    await page.goto('/index.html');
+    await fillForm(page);
+    await page.locator('#contact-form button').click();
+    await expect(page.locator('#contact-form output')).toContainText('may have been sent');
+    await expect(page.locator('#contact-form button')).toBeEnabled();
+    await expect(page.getByLabel('Name')).toHaveValue('Satoshi');
+});
+
+test('contact form sends text unaltered and locks it while sending', async ({ page }) => {
+    let release, body;
+    const held = new Promise(done => { release = done; });
+    await page.route(FORM, async route => {
+        body = route.request().postData();
+        await held;
+        await route.fulfill({ json: { ok: true }, headers: CORS });
+    });
+    await page.goto('/index.html');
+    await fillForm(page, 'A & B <c>');
+    await page.locator('#contact-form button').click();
+    await expect(page.locator('#contact-form button')).toHaveText('Sending...');
+    await expect(page.getByLabel('What do you need?')).not.toBeEditable();
+    release();
+    await expect(page.locator('#contact-form output')).toHaveText('Thank you! Your message has been sent.');
+    await expect(page.getByLabel('What do you need?')).toBeEditable();
+    expect(body).toContain('A & B <c>');
+});
+
+test('contact form ignores bots and limits sends per minute', async ({ page }) => {
+    let requests = 0;
+    await page.route(FORM, route => { requests++; return route.fulfill({ json: { ok: true }, headers: CORS }); });
+    await page.goto('/index.html');
+    const button = page.locator('#contact-form button'), output = page.locator('#contact-form output');
+    const trap = value => page.locator('[name=_gotcha]').evaluate((f, v) => { f.value = v; }, value);
+    await fillForm(page);
+    await trap('bot');
+    await button.click();
+    await page.waitForTimeout(300);
+    await expect(output).toBeEmpty();
+    expect(requests).toBe(0);
+    await trap('');
+    for (let i = 1; i <= 3; i++) {
+        await fillForm(page);
+        await button.click();
+        await expect(output).toHaveText('Thank you! Your message has been sent.');
+        expect(requests).toBe(i);
+    }
+    await fillForm(page);
+    await button.click();
+    await expect(output).toHaveText('Too many requests. Please wait a moment.');
+    expect(requests).toBe(3);
+});
+
+test('menu opens, scrolls on a short screen, and closes after a link', async ({ page }) => {
+    test.skip(page.viewportSize().width >= 1000, 'small screens only');
+    await page.setViewportSize({ width: page.viewportSize().width, height: 420 });
+    await page.goto('/index.html');
+    const nav = page.locator('#nav');
+    await expect(nav).toBeHidden();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(nav).toBeVisible();
     await page.mouse.move(100, 300);
     await page.mouse.wheel(0, 2000);
-    await expect(cta).toBeInViewport({ ratio: 1 });
+    await expect(nav.locator('.button')).toBeInViewport({ ratio: 1 });
+    await nav.getByRole('link', { name: 'Contact' }).click();
+    await expect(nav).toBeHidden();
+    await expect(page.locator('#contact h2')).toBeInViewport();
 });
 
-test('desktop navbar links fit at narrow desktop widths', async ({ page }) => {
-    test.skip(page.viewportSize().width < 992, 'desktop navbar only');
-    for (const width of [992, 1024, 1199]) {
+test('desktop header fits on one line', async ({ page }) => {
+    test.skip(page.viewportSize().width < 1000, 'desktop only');
+    for (const width of [1000, 1024, 1200]) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto('/index.html');
-        const { linksLeft, linksRight, logoRight, containerRight } = await page.evaluate(() => {
-            const links = [...document.querySelectorAll('#mySidenav .nav-link')].map(a => a.getBoundingClientRect());
-            const container = document.querySelector('#navbar .container').getBoundingClientRect();
-            const style = getComputedStyle(document.querySelector('#navbar .container'));
-            return { linksLeft: links[0].left, linksRight: links.at(-1).right, logoRight: document.querySelector('#navbar .navbar-brand').getBoundingClientRect().right, containerRight: container.right - parseFloat(style.paddingRight) };
-        });
-        expect(linksRight).toBeLessThanOrEqual(containerRight);
-        expect(linksLeft).toBeGreaterThanOrEqual(logoRight);
+        const heights = await page.locator('#nav a').evaluateAll(a => a.map(l => l.getBoundingClientRect().height));
+        expect(Math.max(...heights)).toBeLessThan(48);
+        const [logo, first] = [await page.locator('.bar img').boundingBox(), await page.locator('#nav a').first().boundingBox()];
+        expect(first.x).toBeGreaterThan(logo.x + logo.width);
     }
+});
+
+test('skyline scene runs, and stays still for reduced motion', async ({ page }) => {
+    const frames = () => page.evaluate(() => new Promise(done => {
+        const draw = WebGLRenderingContext.prototype.drawArrays;
+        let count = 0;
+        WebGLRenderingContext.prototype.drawArrays = function (...args) { count++; return draw.apply(this, args); };
+        setTimeout(() => { WebGLRenderingContext.prototype.drawArrays = draw; done(count); }, 400);
+    }));
+    await page.goto('/index.html');
+    await expect(page.locator('.city')).toHaveClass(/live/);
+    expect(await frames()).toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await expect(page.locator('.city')).toHaveClass(/live/);
+    await expect.poll(frames).toBe(0);
+});
+
+test('skyline shows keys turned before it loads', async ({ page }) => {
+    let release;
+    const held = new Promise(done => { release = done; });
+    await page.route('**/city.js*', async route => { await held; await route.continue(); });
+    await page.addInitScript(() => {
+        window.values = [];
+        const set = WebGLRenderingContext.prototype.uniform1f;
+        WebGLRenderingContext.prototype.uniform1f = function (at, value) { window.values.push(value); return set.call(this, at, value); };
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/index.html', { waitUntil: 'commit' });
+    await expect(page.locator('#contributions-stat')).toContainText('shipped');
+    await page.getByRole('button', { name: 'Phone' }).click();
+    await page.getByRole('button', { name: 'Hardware' }).click();
+    release();
+    await expect(page.locator('.city')).toHaveClass(/live/);
+    expect(await page.evaluate(() => window.values.slice(0, 3))).toEqual([4, 5, 1]);
+});
+
+test('skyline falls back to the photo when the WebGL context is lost', async ({ page }) => {
+    await page.goto('/index.html');
+    const city = page.locator('.city');
+    await expect(city).toHaveClass(/live/);
+    await city.evaluate(c => c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext());
+    await expect(city).not.toHaveClass(/live/);
+    await page.waitForTimeout(300);
+    await expect(city).not.toHaveClass(/live/);
+});
+
+test('menu closes when the screen grows to desktop width', async ({ page }) => {
+    test.skip(page.viewportSize().width >= 1000, 'small screens only');
+    await page.goto('/index.html');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await expect.poll(() => page.locator('#nav').evaluate(n => n.matches(':popover-open'))).toBe(false);
+    await expect(page.locator('#nav')).toBeVisible();
 });
