@@ -109,7 +109,7 @@ h1 span { color: var(--green); }
 .pause[hidden] { display: none; }
 .pause:hover { border-color: var(--mint); }
 .pause::before { content: ""; width: 12px; height: 14px; border: solid var(--ink); border-width: 0 4px; }
-.pause.paused::before { width: 0; height: 0; margin-left: var(--s1); border-color: transparent transparent transparent var(--ink); border-width: 8px 0 8px 13px; }
+.pause.paused::before { width: 0; height: 0; margin-left: var(--s1); border-width: 8px 0 8px 13px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .proof { padding-right: var(--s8); margin-top: clamp(var(--s5), 3vw, var(--s7)); padding-block: var(--s5); border-top: 1px solid rgb(255 255 255 / .16); color: #cbd6d0; }
 
 .band { padding: var(--section) var(--gutter); }

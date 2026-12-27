@@ -404,6 +404,39 @@ test('skyline shows keys turned before it loads', async ({ page }) => {
     expect(await page.evaluate(() => window.values.slice(0, 3))).toEqual([4, 5, 1]);
 });
 
+test('liquid starts below the hero buttons at every size', async ({ page }) => {
+    await page.addInitScript(() => {
+        const at = WebGLRenderingContext.prototype.getUniformLocation, set = WebGLRenderingContext.prototype.uniform1f;
+        let fold;
+        WebGLRenderingContext.prototype.getUniformLocation = function (program, name) { const found = at.call(this, program, name); if (name === 'fold') fold = found; return found; };
+        WebGLRenderingContext.prototype.uniform1f = function (where, value) { if (where === fold) window.fold = value; return set.call(this, where, value); };
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/index.html');
+    await expect(page.locator('.city')).toHaveClass(/live/);
+    for (const width of [page.viewportSize().width, 340, 620]) {
+        await page.setViewportSize({ width, height: 800 });
+        await expect.poll(() => page.evaluate(() => {
+            const canvas = document.querySelector('.city').getBoundingClientRect(), buttons = document.querySelector('.hero .actions').getBoundingClientRect();
+            return Math.abs(canvas.bottom - window.fold * canvas.height - buttons.bottom);
+        }), `at ${width}px`).toBeLessThan(2);
+    }
+});
+
+test('skyline resolution is capped on large screens', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/index.html');
+    const city = page.locator('.city');
+    await expect(city).toHaveClass(/live/);
+    const size = () => city.evaluate(c => ({ drawn: c.width * c.height, shown: c.clientWidth * c.clientHeight, stretch: c.width / c.height / (c.clientWidth / c.clientHeight) }));
+    await page.setViewportSize({ width: 3000, height: 1800 });
+    await expect.poll(async () => (await size()).drawn).toBeGreaterThan(1.99e6);
+    const { drawn, shown, stretch } = await size();
+    expect(shown).toBeGreaterThan(2.1e6);
+    expect(drawn).toBeLessThan(2.01e6);
+    expect(stretch).toBeCloseTo(1, 2);
+});
+
 test('skyline falls back to the photo when the WebGL context is lost', async ({ page }) => {
     await page.goto('/index.html');
     const city = page.locator('.city');
