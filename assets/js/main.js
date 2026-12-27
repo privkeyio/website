@@ -212,8 +212,9 @@ const POST_URL = /^https:\/\/blog\.privkey\.io\/(?!(?:ghost|members|rss)\/)(?:[\
 
 function safePostUrl(url) {
     // The length cap keeps a huge link from overflowing the regex stack.
-    const ok = typeof url === 'string' && url.length < 3000 && POST_URL.test(url);
-    return ok ? escapeHtml(url) : 'https://blog.privkey.io/';
+    const home = 'https://blog.privkey.io/';
+    const ok = typeof url === 'string' && url.length < 3000 && url.startsWith(home) && POST_URL.test(url);
+    return ok ? escapeHtml(url) : home;
 }
 
 function clip(str, max = 120) {

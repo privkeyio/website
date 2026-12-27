@@ -196,6 +196,8 @@ test('post links only open a single post page', async ({ page }) => {
     expect(await check(good)).toEqual(good.map(p => home + p));
     const bad = ['ghost/', 'GHOST/', '%67host/', 'members/', 'rss/', 'members/?token=x', 'ghost/#/signin', 'one', 'one/two/', 'one/?a=b', 'one/#x', '../ghost/', './ghost/', '%2e%2e/', '/evil.example/', 'one/\n'];
     expect(await check(bad)).toEqual(bad.map(() => home));
+    // U+017F matches "s" when case is ignored, but the link would open on our own site.
+    expect(await page.evaluate(() => safePostUrl('http\u017f://blog.privkey.io/one/'))).toBe(home);
 });
 
 test('a post with odd field types or a huge title does not hide the others', async ({ page }) => {
