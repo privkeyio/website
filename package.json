@@ -5,7 +5,8 @@
   "description": "PrivKey - Enterprise Cybersecurity & Blockchain Solutions",
   "scripts": {
     "serve": "npx serve .",
-    "start": "npx serve ."
+    "start": "npx serve .",
+    "prerender": "node scripts/prerender.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1"
