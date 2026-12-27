@@ -207,8 +207,8 @@ function renderAbout() {
         </article>`);
 }
 
-// One post slug only, never Ghost's admin or member pages. Percent escapes must be non-ASCII.
-const POST_URL = /^https:\/\/blog\.privkey\.io\/(?!(?:ghost|members)\/)(?:[\w\-\p{L}\p{M}\p{N}]|%[89a-f][\da-f])+\/$/iu;
+// One post slug only, never Ghost's admin, member or RSS pages. Percent escapes must be non-ASCII.
+const POST_URL = /^https:\/\/blog\.privkey\.io\/(?!(?:ghost|members|rss)\/)(?:[\w\-\p{L}\p{M}\p{N}]|%[89a-f][\da-f])+\/$/iu;
 
 function safePostUrl(url) {
     // The length cap keeps a huge link from overflowing the regex stack.

@@ -192,9 +192,9 @@ test('post links only open a single post page', async ({ page }) => {
     const home = 'https://blog.privkey.io/';
     await page.goto('/index.html');
     const check = paths => page.evaluate(urls => urls.map(safePostUrl), paths.map(p => home + p));
-    const good = ['one/', 'two-words_2/', 'café/', 'caf%C3%A9/', 'ghost-stories/', 'members-only/'];
+    const good = ['one/', 'two-words_2/', 'café/', 'caf%C3%A9/', 'ghost-stories/', 'members-only/', 'rss-explained/'];
     expect(await check(good)).toEqual(good.map(p => home + p));
-    const bad = ['ghost/', 'GHOST/', '%67host/', 'members/', 'members/?token=x', 'ghost/#/signin', 'one', 'one/two/', 'one/?a=b', 'one/#x', '../ghost/', './ghost/', '%2e%2e/', '/evil.example/', 'one/\n'];
+    const bad = ['ghost/', 'GHOST/', '%67host/', 'members/', 'rss/', 'members/?token=x', 'ghost/#/signin', 'one', 'one/two/', 'one/?a=b', 'one/#x', '../ghost/', './ghost/', '%2e%2e/', '/evil.example/', 'one/\n'];
     expect(await check(bad)).toEqual(bad.map(() => home));
 });
 
