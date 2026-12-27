@@ -192,7 +192,7 @@ function renderAbout() {
     $('#highlights').innerHTML = each(DATA.highlights, h => `<div><dt>${h.title}</dt><dd>${h.description}</dd></div>`);
     $('#team').innerHTML = each(DATA.team, t => `
         <article>
-            <img src="${t.image}" alt="${t.title}" width="800" height="800" loading="lazy">
+            <div class="photo"><img src="${t.image}" alt="${t.title}" width="800" height="800" loading="lazy"></div>
             <h3>${t.title}</h3>
             <p>${t.desc}</p>
             <p>${t.bio}</p>

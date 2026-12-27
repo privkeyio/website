@@ -155,7 +155,9 @@ summary p { color: var(--soft); }
 .values dt { font-size: var(--body); font-weight: 600; }
 .values dd { margin-top: var(--s2); color: var(--soft); }
 .team { display: grid; gap: var(--s7) var(--block); margin-top: var(--section); }
-.team img { width: 100%; border-radius: var(--round); aspect-ratio: 1; object-fit: cover; object-position: 55% 40%; }
+.photo { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--round); }
+.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgb(91 238 121 / .35), rgb(13 98 54 / .55) 60%, rgb(1 8 6 / .75)); mix-blend-mode: soft-light; }
+.photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 55% 40%; filter: grayscale(1) contrast(1.05) brightness(.95); }
 .team h3 { margin-top: var(--s5); font-size: var(--title); }
 .team h3 + p { margin-top: var(--s1); font-weight: 600; }
 .team p + p { margin-top: var(--s3); color: var(--soft); }
