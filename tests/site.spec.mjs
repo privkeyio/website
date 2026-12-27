@@ -19,6 +19,19 @@ test.beforeEach(async ({ context, browserName }) => {
     });
 });
 
+// The hero falls back to the photo without saying why, so a failed test prints what WebGL reported.
+test.beforeEach(({ page }) => page.addInitScript(() => {
+    window.webgl = [];
+    const note = text => window.webgl.push(`${Math.round(performance.now())}ms ${text}`);
+    for (const type of ['webglcontextlost', 'webglcontextcreationerror']) document.addEventListener(type, e => note(`${type} ${e.statusMessage}`), true);
+    const { getError, getProgramParameter } = WebGLRenderingContext.prototype;
+    WebGLRenderingContext.prototype.getError = function () { const code = getError.call(this); note(`getError ${code}`); return code; };
+    WebGLRenderingContext.prototype.getProgramParameter = function (...args) { const value = getProgramParameter.apply(this, args); note(`linked ${value}`); return value; };
+}));
+test.afterEach(async ({ page }, info) => {
+    if (info.status !== info.expectedStatus) console.log(info.title, await page.evaluate(() => [document.querySelector('.city')?.className, ...window.webgl]).catch(String));
+});
+
 test('renders without script errors or horizontal overflow', async ({ page }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
