@@ -1,6 +1,6 @@
 'use strict';
 
-// Draws the skyline photo and uses its own bright pixels as green city lights.
+// Draws a slow green liquid with the skyline photo refracted through it.
 // Without WebGL the hero keeps the plain CSS photo.
 (() => {
     const VERTEX = `attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
@@ -9,7 +9,6 @@
         uniform sampler2D photo;
         uniform vec2 size, pointer, origin;
         uniform float time, pulse, power;
-        const vec3 GREEN = vec3(.13, .86, .46);
 
         float hash(vec2 p) {
             p = fract(p * vec2(123.34, 456.21));
@@ -17,53 +16,57 @@
             return fract(p.x * p.y);
         }
 
-        float noise(vec2 p) {
-            vec2 i = floor(p), f = fract(p);
-            f = f * f * (3. - 2. * f);
-            return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
+        // Height of the liquid. Each pass folds the surface over itself at a finer scale.
+        float surface(vec2 p) {
+            float t = time * .16;
+            for (float i = 1.; i < 5.; i++) {
+                p += .62 / i * cos(i * 1.35 * p.yx + vec2(t, t * .8 + 1.7) * (.6 + .4 * i));
+            }
+            return .5 + .5 * sin(p.x * 2.3 + p.y * 1.7);
+        }
+
+        vec3 venom(float h) {
+            vec3 c = mix(vec3(.004, .031, .024), vec3(.051, .384, .212), smoothstep(.1, .45, h));
+            c = mix(c, vec3(.106, .671, .337), smoothstep(.4, .72, h));
+            c = mix(c, vec3(.357, .933, .475), smoothstep(.7, .93, h));
+            return mix(c, vec3(.906, .973, .867), smoothstep(.95, 1., h) * .55);
         }
 
         void main() {
             vec2 screen = gl_FragCoord.xy / size;
             float aspect = size.x / size.y;
-            vec2 cover = aspect > 1.6667 ? vec2(1., 1.6667 / aspect) : vec2(aspect / 1.6667, 1.);
-
-            // Lower in the frame is closer to the camera, so it moves further.
-            float near = 1.2 - screen.y;
-            vec2 uv = (screen - .5) * cover * (.9 - .035 * sin(time * .11)) + .5;
-            uv += vec2(sin(time * .07) * .012, 0.) * near + pointer * vec2(-.014, -.008) * near;
-
-            // A slight softening keeps small windows from turning into hard pixels.
-            vec2 dx = vec2(.0009, 0.), dy = vec2(0., .0015);
-            float light = texture2D(photo, uv).r * .4 + (texture2D(photo, uv + dx).r + texture2D(photo, uv - dx).r + texture2D(photo, uv + dy).r + texture2D(photo, uv - dy).r) * .15;
-
-            float wide = step(1.1, aspect);
-            float calm = mix(mix(.75, .3, smoothstep(.45, .62, screen.y)), mix(.26, 1., smoothstep(.28, .62, screen.x)), wide);
-
-            // Slow green haze drifting between the buildings.
-            float haze = noise(uv * vec2(3., 2.2) + vec2(time * .05, -time * .03)) * .6 + noise(uv * vec2(7., 5.) - vec2(time * .07, time * .02)) * .4;
-            haze = smoothstep(.35, .85, haze);
-
-            // A wave of light that rolls from the horizon toward the viewer.
-            float front = 1.25 - fract(time / 9.) * 1.7;
-            float behind = screen.y + .05 * sin(uv.x * 9.) - front;
-            float wave = smoothstep(-.12, .06, behind) * exp(-max(behind, 0.) * 3.5);
+            float wide = smoothstep(1., 1.3, aspect);
+            vec2 square = vec2(aspect, 1.);
 
             // The pulse sent out from the keys on a valid signature.
-            float age = max(pulse, 0.);
-            float reach = distance(screen * vec2(aspect, 1.), origin * vec2(aspect, 1.)) - pulse * .95;
-            float ring = exp(-reach * reach * 40.) * exp(-age * .6) * step(0., pulse) * power;
-            float lit = (1. - smoothstep(-.35, .25, reach)) * power * (.45 + .35 * exp(-age * .5));
+            vec2 away = (screen - origin) * square;
+            float reach = length(away) - pulse * .95;
+            float ring = exp(-reach * reach * 40.) * exp(-max(pulse, 0.) * .6) * step(0., pulse) * power;
 
-            vec2 away = (screen - .5 - pointer * .5) * vec2(aspect, 1.);
-            float cursor = exp(-9. * dot(away, away)) * .35 * wide;
+            vec2 p = (screen - .5) * square * mix(2.4, 1.5, wide) + pointer * .08;
+            p -= away / max(length(away), .001) * ring * .22;
+            float h = surface(p), e = .012;
+            vec2 slope = vec2(surface(p + vec2(e, 0.)) - h, surface(p + vec2(0., e)) - h) / e;
+            vec3 normal = normalize(vec3(-slope * .7, 1.));
 
-            // The green only tints and lifts the photo, so its own tones and shapes stay intact.
-            float glow = haze * .3 + wave * .5 + lit + ring * .9 + cursor;
-            vec3 color = light * vec3(.27, .3, .285) * calm;
-            color += GREEN * calm * glow * (light * .52 + .035);
-            color *= smoothstep(0., .3, screen.y) * (1. - .45 * smoothstep(.75, 1., screen.y));
-            gl_FragColor = vec4(color + vec3(.035, .047, .039), 1.);
+            vec2 cover = aspect > 1.6667 ? vec2(1., 1.6667 / aspect) : vec2(aspect / 1.6667, 1.);
+            float city = texture2D(photo, (screen - .5) * cover * .9 + .5 + normal.xy * .035).r;
+
+            // The liquid sinks into the dark behind the headline and toward the page below.
+            float side = smoothstep(.49, .8, screen.x + .04 * sin(screen.y * 4. + time * .1));
+            float below = 1. - smoothstep(.5, .74, screen.y);
+            float depth = mix(mix(.22, .86, below), mix(.12, 1., side), wide) * smoothstep(0., .36, screen.y);
+            h *= depth;
+
+            vec3 color = venom(h);
+            color = mix(color, vec3(.05, .55, .47), smoothstep(.1, .5, normal.x) * .3 * smoothstep(.2, .6, h));
+            color = mix(color, vec3(.78, .95, .36), smoothstep(.1, .6, -normal.x) * .4 * smoothstep(.55, .85, h));
+            color += vec3(.3, .42, .35) * city * (1. - smoothstep(.2, .75, h)) * smoothstep(0., .3, screen.y) * mix(.3, .5, mix(below, side, wide));
+            float shine = max(dot(normal, normalize(vec3(-.45, .6, .75))), 0.);
+            color += vec3(.85, 1., .88) * (pow(shine, 24.) * .12 + pow(shine, 160.) * .5) * depth * depth + vec3(.05, .3, .15) * ring;
+            color *= .9 + .12 * power;
+            color += (hash(gl_FragCoord.xy) - .5) * (.025 + .08 * color.g);
+            gl_FragColor = vec4(color + vec3(.004, .031, .024), 1.);
         }`;
 
     const hero = document.querySelector('.hero');
