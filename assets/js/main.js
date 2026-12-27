@@ -293,7 +293,8 @@ function initContactForm() {
                 say('Thank you! Your message has been sent.');
             } else throw new Error(res.status);
         } catch (err) {
-            const late = err.name === 'TimeoutError';
+            // Safari reports a timed out request as AbortError.
+            const late = ['TimeoutError', 'AbortError'].includes(err.name);
             if (late) sent.push(Date.now());
             say(late ? 'No reply yet. Your message may have been sent, so please email us before sending it again.' : 'Sorry, there was an error. Please try again.', true);
         }
