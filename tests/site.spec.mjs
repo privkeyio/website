@@ -186,14 +186,13 @@ test('contact form keeps the message after a failed send', async ({ page }) => {
 });
 
 test('contact form does not claim failure when the reply times out', async ({ page }) => {
-    await page.addInitScript(() => {
-        const timeout = AbortSignal.timeout.bind(AbortSignal);
-        AbortSignal.timeout = () => timeout(300);
-    });
+    await page.clock.install();
     await page.route(FORM, () => {});
     await page.goto('/index.html');
     await fillForm(page);
     await page.locator('#contact-form button').click();
+    await expect(page.locator('#contact-form button')).toHaveText('Sending...');
+    await page.clock.fastForward(20000);
     await expect(page.locator('#contact-form output')).toContainText('may have been sent');
     await expect(page.locator('#contact-form button')).toBeEnabled();
     await expect(page.getByLabel('Name')).toHaveValue('Satoshi');

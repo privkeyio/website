@@ -138,6 +138,13 @@ const each = (items, template) => items.map(template).join('');
 const link = (url, text, cls = '') => `<a href="${url}" target="_blank" rel="noopener noreferrer"${cls && ` class="${cls}"`}>${text}</a>`;
 const list = items => `<ul>${each(items, i => `<li>${i}</li>`)}</ul>`;
 
+// AbortSignal.timeout is missing in older browsers, and its error name differs in Safari.
+function deadline(ms) {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), ms);
+    return controller.signal;
+}
+
 function escapeHtml(str) {
     const div = document.createElement('div');
     div.textContent = str;
@@ -226,7 +233,7 @@ async function renderPosts() {
     const posts = $('#posts');
     posts.innerHTML = '<p class="loading">Loading posts...</p>';
     try {
-        const { status, items } = await (await fetch(FEED, { signal: AbortSignal.timeout?.(10000) })).json();
+        const { status, items } = await (await fetch(FEED, { signal: deadline(10000) })).json();
         const valid = items.filter(p => typeof p?.title === 'string' && p.title.trim());
         if (status !== 'ok' || !valid.length) throw new Error('feed unavailable');
         posts.innerHTML = each(valid.slice(0, 6), p => link(safePostUrl(p.link), `<time>${postDate(p.pubDate)}</time><h3>${escapeHtml(clip(p.title.trim()))}</h3><p>${escapeHtml(excerpt(p.description))}</p>`, 'post'));
@@ -283,7 +290,7 @@ function initContactForm() {
         say('');
         let wait = 0;
         try {
-            const res = await fetch(form.action, { method: 'POST', body, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout?.(20000) });
+            const res = await fetch(form.action, { method: 'POST', body, headers: { Accept: 'application/json' }, signal: deadline(20000) });
             if (res.status === 429) {
                 wait = Math.min(Math.max(parseInt(res.headers.get('Retry-After'), 10) || 60, 1), 3600);
                 say(`Server rate limit reached. Please wait ${wait} seconds.`, true);
@@ -293,8 +300,7 @@ function initContactForm() {
                 say('Thank you! Your message has been sent.');
             } else throw new Error(res.status);
         } catch (err) {
-            // Safari reports a timed out request as AbortError.
-            const late = ['TimeoutError', 'AbortError'].includes(err.name);
+            const late = err.name === 'AbortError';
             if (late) sent.push(Date.now());
             say(late ? 'No reply yet. Your message may have been sent, so please email us before sending it again.' : 'Sorry, there was an error. Please try again.', true);
         }
