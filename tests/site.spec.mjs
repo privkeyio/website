@@ -109,6 +109,29 @@ test('in-page links point at real sections', async ({ page }) => {
     expect(await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].filter(a => !document.querySelector(a.hash)).map(a => a.hash))).toEqual([]);
 });
 
+test('privacy policy is linked, finished, and covers the outside services the site uses', async ({ page }) => {
+    const contacted = new Set();
+    page.on('request', r => { const { hostname } = new URL(r.url()); if (hostname !== '127.0.0.1') contacted.add(hostname); });
+    await page.goto('/index.html');
+    await expect(page.locator('#posts a')).toHaveText('Read the posts on Substack');
+    await expect(page.locator('footer a[href="/privacy/"], #contact-form a[href="/privacy/"]')).toHaveCount(2);
+    expect([...contacted], 'update the privacy policy when this changes').toEqual(['api.rss2json.com']);
+    const allowed = await page.evaluate(() => [document.querySelector('meta[http-equiv]').content.match(/connect-src ([^;]*)/)[1], document.querySelector('#contact-form').action]);
+    expect(allowed, 'update the privacy policy when this changes').toEqual(["'self' https://formspree.io https://api.rss2json.com", expect.stringMatching(/^https:\/\/formspree\.io\//)]);
+    contacted.clear();
+    await page.goto('/privacy/index.html');
+    const policy = page.locator('.legal');
+    for (const name of ['rss2json', 'Formspree', 'Setmore', 'Substack', 'GitHub Pages']) await expect(policy).toContainText(name);
+    for (const width of [320, 390, 1000]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `at ${width}px`).toBe(0);
+    }
+    expect([...contacted]).toEqual([]);
+    await expect(page.locator('.wide').first()).toHaveCSS('overflow-x', 'auto');
+    await expect(policy, 'fill in the effective date before publishing').toContainText(/Effective [A-Z][a-z]+ \d{1,2}, \d{4}/);
+    await expect(policy).not.toContainText(/\[|DRAFT/);
+});
+
 test('blog posts render as text with trusted links only', async ({ page }) => {
     await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [
         { title: 'One <img src=x onerror=alert(1)>', link: 'https://privkey.substack.com/p/one', pubDate: '2026-11-10 12:00:00', description: '<p>Keys &amp; coins</p>' },

@@ -182,8 +182,19 @@ textarea { resize: vertical; }
 :is(input, textarea):user-invalid { border-color: var(--error); }
 .trap { position: absolute; left: -9999px; }
 form .button { justify-self: start; }
+.notice { color: var(--soft); font-size: var(--small); }
 form output { font-weight: 600; }
 form output.bad { color: var(--error); }
+
+.legal { max-width: 80ch; }
+.legal h2 { margin-top: var(--s8); font-size: var(--display); }
+.legal h3 { margin-top: var(--s6); }
+.legal :is(p, ul, .wide) { margin-top: var(--s4); }
+.legal ul { padding-left: var(--s5); list-style: disc; }
+.legal li + li { margin-top: var(--s2); }
+.wide { overflow-x: auto; }
+.wide table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: var(--small); }
+.wide :is(th, td) { padding: var(--s3) var(--s4) var(--s3) 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 
 footer { display: grid; gap: var(--s5); padding: calc(2 * var(--section)) var(--gutter) var(--s7); background: linear-gradient(var(--bg), rgb(1 8 6 / .62) 45%, rgb(1 8 6 / .88)), linear-gradient(rgb(13 98 54 / .5), rgb(13 98 54 / .5)), url(../images/new-york-city.webp) center 30% / cover; }
 footer .social { margin-bottom: var(--s3); }
