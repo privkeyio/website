@@ -21,7 +21,7 @@ const serveEmptied = page => page.route('**/index.html', async route => {
 test.beforeEach(async ({ context, browserName }) => {
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.request().isNavigationRequest() ? route.fulfill({ body: '' }) : route.abort());
     // WebKit upgrades even local requests to HTTPS, which the plain HTTP test server cannot answer.
-    if (browserName === 'webkit') await context.route('**/index.html', async route => {
+    if (browserName === 'webkit') await context.route(/\/(index|404)\.html$/, async route => {
         const response = await route.fetch();
         await route.fulfill({ response, body: (await response.text()).replace('; upgrade-insecure-requests', '') });
     });
@@ -52,6 +52,49 @@ test('renders without script errors or horizontal overflow', async ({ page }) =>
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `at ${width}px`).toBe(0);
     }
     expect(errors).toEqual([]);
+});
+
+test('hero does not move when the web font arrives', async ({ page, browserName }) => {
+    let release;
+    const held = new Promise(done => { release = done; });
+    await page.route('**/*.woff2', async route => { await held; await route.continue(); });
+    const tops = () => page.evaluate(() => ['.hero h1', '.hero .actions', '.signer'].map(s => document.querySelector(s).getBoundingClientRect().top));
+    const loaded = () => page.evaluate(() => [...document.fonts].some(f => f.family.includes('Instrument Sans') && f.status === 'loaded'));
+    await page.goto('/index.html', { waitUntil: 'commit' });
+    await expect(page.locator('.hero .button').first()).toHaveCSS('border-radius', '999px');
+    const before = await tops();
+    expect(await loaded()).toBe(false);
+    release();
+    await expect.poll(loaded).toBe(true);
+    const after = await tops();
+    after.forEach((top, i) => expect(Math.abs(top - before[i])).toBeLessThan(3));
+    for (const [weight, selector] of [[400, '#services p'], [500, 'h1'], [600, '.hero .button']]) {
+        // WebKit on Linux cannot find a bold system font by name, so it uses the next font in the list.
+        if (weight === 600 && browserName === 'webkit') continue;
+        const ratio = await page.evaluate(async ([weight, selector]) => {
+            const text = [...document.querySelectorAll(selector)].map(e => e.textContent.trim().replace(/\s+/g, ' ')).join(' ');
+            const context = document.createElement('canvas').getContext('2d');
+            const width = async family => {
+                const font = `${weight} 100px "${family}"`;
+                if (!(await document.fonts.load(font)).length) return NaN;
+                context.font = font;
+                return context.measureText(text).width;
+            };
+            return await width('Instrument Fallback') / await width('Instrument Sans');
+        }, [weight, selector]);
+        expect(Math.abs(ratio - 1), `weight ${weight} width`).toBeLessThan(.03);
+    }
+});
+
+test('missing pages get a page that leads back to the site', async ({ page }) => {
+    // GitHub Pages serves this file at the missing address, so every path in it has to start at the root.
+    await page.goto('/404.html');
+    const version = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').match(/site\.css\?v=\d+/)[0];
+    for (const file of ['404.html', 'privacy/index.html']) expect(version(file)).toBe(version('index.html'));
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(page.locator('main .button').first()).toHaveCSS('border-radius', '999px');
+    expect(await page.evaluate(() => [...document.querySelectorAll('[href], [src]')].map(e => e.getAttribute('href') ?? e.getAttribute('src')).filter(u => !/^(\/|https:|#main$)/.test(u)))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 
 test('every section renders its data', async ({ page }) => {

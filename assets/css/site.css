@@ -1,4 +1,8 @@
 @font-face { font-family: "Instrument Sans"; font-weight: 400 700; font-display: swap; src: url(../fonts/instrument-sans.woff2) format("woff2"); }
+/* System fonts sized to match, so text does not rewrap when the real one arrives. Arial's bold is wide, so it shrinks. */
+@font-face { font-family: "Instrument Fallback"; font-weight: 400 500; src: local("Arial"), local("Liberation Sans"), local("Roboto"); size-adjust: 104%; ascent-override: 93.3%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); size-adjust: 96.5%; ascent-override: 100.5%; descent-override: 25.9%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Fallback Roboto"; font-weight: 600 700; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 104%; ascent-override: 93.3%; descent-override: 24%; line-gap-override: 0%; }
 
 :root {
     color-scheme: dark;
@@ -40,7 +44,7 @@
     --blur: blur(20px) saturate(1.6);
     --shine: inset 0 1px 0 rgb(231 248 221 / .22), inset 0 0 0 1px rgb(231 248 221 / .1);
 
-    --sans: "Instrument Sans", system-ui, sans-serif;
+    --sans: "Instrument Sans", "Instrument Fallback", "Instrument Fallback Roboto", system-ui, sans-serif;
     --gutter: max(var(--s5), 5vw, calc((100vw - 1280px) / 2));
     --bar: 80px;
     --spring: linear(0, 0.065, 0.208, 0.375, 0.535, 0.672, 0.781, 0.863, 0.921, 0.961, 0.986, 1, 1.008, 1.011, 1.011, 1.01, 1.008, 1.006, 1.005, 1.003, 1.002, 1.001, 1.001, 1, 1);
