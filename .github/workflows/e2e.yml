@@ -13,6 +13,10 @@ jobs:
   playwright:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -22,5 +26,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Firefox needs a display for WebGL, even when headless.
+      - run: xvfb-run npx playwright test --project='${{ matrix.browser }}-*'
