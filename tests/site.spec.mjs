@@ -10,8 +10,13 @@ async function fillForm(page, name = 'Satoshi') {
     await page.getByLabel('What do you need?').fill('A review of our custody setup.');
 }
 
-test.beforeEach(async ({ context }) => {
+test.beforeEach(async ({ context, browserName }) => {
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.request().isNavigationRequest() ? route.fulfill({ body: '' }) : route.abort());
+    // WebKit upgrades even local requests to HTTPS, which the plain HTTP test server cannot answer.
+    if (browserName === 'webkit') await context.route('**/index.html', async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: (await response.text()).replace('; upgrade-insecure-requests', '') });
+    });
 });
 
 test('renders without script errors or horizontal overflow', async ({ page }) => {
@@ -238,7 +243,7 @@ test('contact form ignores bots and limits sends per minute', async ({ page }) =
     expect(requests).toBe(3);
 });
 
-test('menu opens, scrolls on a short screen, and closes after a link', async ({ page }) => {
+test('menu opens, scrolls on a short screen, and closes after a link', async ({ page, browserName, isMobile }) => {
     test.skip(page.viewportSize().width >= 1000, 'small screens only');
     await page.setViewportSize({ width: page.viewportSize().width, height: 420 });
     await page.goto('/index.html');
@@ -247,7 +252,9 @@ test('menu opens, scrolls on a short screen, and closes after a link', async ({ 
     await page.getByRole('button', { name: 'Menu' }).click();
     await expect(nav).toBeVisible();
     await page.mouse.move(100, 300);
-    await page.mouse.wheel(0, 2000);
+    // Playwright cannot turn the wheel in mobile WebKit.
+    if (browserName === 'webkit' && isMobile) await nav.evaluate(n => n.scrollBy(0, 2000));
+    else await page.mouse.wheel(0, 2000);
     await expect(nav.locator('.button')).toBeInViewport({ ratio: 1 });
     await nav.getByRole('link', { name: 'Contact' }).click();
     await expect(nav).toBeHidden();
