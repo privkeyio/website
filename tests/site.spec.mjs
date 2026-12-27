@@ -282,6 +282,73 @@ test('skyline scene runs, and stays still for reduced motion', async ({ page }) 
     await expect.poll(frames).toBe(0);
 });
 
+test('skyline stops drawing when scrolled out of view', async ({ page }) => {
+    await page.addInitScript(() => {
+        window.drawn = 0;
+        const draw = WebGLRenderingContext.prototype.drawArrays;
+        WebGLRenderingContext.prototype.drawArrays = function (...args) { window.drawn++; return draw.apply(this, args); };
+    });
+    await page.goto('/index.html');
+    await expect.poll(() => page.evaluate(() => window.drawn)).toBeGreaterThan(1);
+    await page.evaluate(() => document.querySelector('footer').scrollIntoView({ behavior: 'instant' }));
+    await page.waitForTimeout(400);
+    const stopped = await page.evaluate(() => window.drawn);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.drawn)).toBe(stopped);
+});
+
+test('hero keeps the photo and hides the pause button without WebGL', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+    await page.goto('/index.html');
+    await expect(page.locator('#contributions-stat')).toContainText('shipped');
+    await expect(page.locator('.city')).not.toHaveClass(/live/);
+    await expect(page.locator('.pause')).toBeHidden();
+    expect(errors).toEqual([]);
+});
+
+test('keyboard focus stays visible on a turned key', async ({ page }) => {
+    await page.goto('/index.html');
+    const phone = page.getByRole('button', { name: 'Phone' });
+    await phone.focus();
+    await page.keyboard.press('Space');
+    await expect(phone).toHaveAttribute('aria-pressed', 'true');
+    await expect(phone).toHaveCSS('outline-style', 'solid');
+    await expect(phone).toHaveCSS('outline-color', 'rgb(1, 8, 6)');
+});
+
+test('pause button freezes the hero, and play resumes where it stopped', async ({ page }) => {
+    await page.addInitScript(() => {
+        window.clock = [];
+        const at = WebGLRenderingContext.prototype.getUniformLocation, set = WebGLRenderingContext.prototype.uniform1f;
+        let time;
+        WebGLRenderingContext.prototype.getUniformLocation = function (program, name) { const found = at.call(this, program, name); if (name === 'time') time = found; return found; };
+        WebGLRenderingContext.prototype.uniform1f = function (where, value) { if (where === time) window.clock.push(value); return set.call(this, where, value); };
+    });
+    const clock = () => page.evaluate(() => window.clock);
+    await page.goto('/index.html');
+    const pause = page.getByRole('button', { name: 'Pause background motion' }), play = page.getByRole('button', { name: 'Play background motion' });
+    await expect(pause).toBeVisible();
+    await expect.poll(async () => (await clock()).length).toBeGreaterThan(2);
+    await pause.click();
+    await expect(play).toBeVisible();
+    await page.waitForTimeout(200);
+    const stopped = await clock();
+    await page.waitForTimeout(600);
+    expect((await clock()).length).toBe(stopped.length);
+    await page.getByRole('button', { name: 'Phone' }).click();
+    await page.getByRole('button', { name: 'Hardware' }).click();
+    await expect.poll(async () => (await clock()).length).toBeGreaterThan(stopped.length);
+    expect((await clock()).at(-1)).toBe(stopped.at(-1));
+    await play.click();
+    await expect.poll(async () => (await clock()).at(-1)).toBeGreaterThan(stopped.at(-1));
+    const resumed = (await clock()).find(t => t > stopped.at(-1));
+    expect(resumed - stopped.at(-1)).toBeLessThanOrEqual(.11);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(pause).toBeHidden();
+});
+
 test('skyline shows keys turned before it loads', async ({ page }) => {
     let release;
     const held = new Promise(done => { release = done; });

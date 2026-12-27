@@ -8,7 +8,7 @@
         precision highp float;
         uniform sampler2D photo;
         uniform vec2 size, pointer, origin;
-        uniform float time, pulse, power;
+        uniform float time, pulse, power, fold;
 
         float hash(vec2 p) {
             p = fract(p * vec2(123.34, 456.21));
@@ -54,7 +54,7 @@
 
             // The liquid sinks into the dark behind the headline and toward the page below.
             float side = smoothstep(.49, .8, screen.x + .04 * sin(screen.y * 4. + time * .1));
-            float below = 1. - smoothstep(.5, .74, screen.y);
+            float below = 1. - smoothstep(fold - .12, fold + .12, screen.y);
             float depth = mix(mix(.22, .86, below), mix(.12, 1., side), wide) * smoothstep(0., .36, screen.y);
             h *= depth;
 
@@ -71,6 +71,7 @@
 
     const hero = document.querySelector('.hero');
     const canvas = document.querySelector('.city');
+    const button = document.querySelector('.pause');
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
     if (!gl) return;
 
@@ -89,18 +90,22 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const uniform = Object.fromEntries(['size', 'pointer', 'origin', 'time', 'pulse', 'power'].map(n => [n, gl.getUniformLocation(program, n)]));
+    const uniform = Object.fromEntries(['size', 'pointer', 'origin', 'time', 'pulse', 'power', 'fold'].map(n => [n, gl.getUniformLocation(program, n)]));
 
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const target = [0, 0], pointer = [0, 0];
-    let origin = [.5, .5], signedAt = -1e6, signed = document.querySelectorAll('.holders [aria-pressed=true]').length >= 2, power = 0, frame = 0, ready = false, visible = true;
+    let origin = [.5, .5], signedAt = -1e6, signed = document.querySelectorAll('.holders [aria-pressed=true]').length >= 2, power = 0, frame = 0, ready = false, visible = true, paused = false, clock = 4, last = 0, fold = .62;
 
     function resize() {
-        const scale = Math.min(devicePixelRatio, 1.5);
+        // The liquid is soft, so large screens draw it at a capped resolution.
+        const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(2e6 / (canvas.clientWidth * canvas.clientHeight || 1)));
         const width = Math.round(canvas.clientWidth * scale), height = Math.round(canvas.clientHeight * scale);
         if (canvas.width === width && canvas.height === height) return;
         canvas.width = width;
         canvas.height = height;
+        // On narrow screens the liquid starts below the headline and its buttons.
+        const box = canvas.getBoundingClientRect();
+        fold = 1 - (hero.querySelector('.actions').getBoundingClientRect().bottom - box.top) / box.height;
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(uniform.size, canvas.width, canvas.height);
         // Resizing clears the canvas, so redraw before the browser paints it.
@@ -111,20 +116,31 @@
     function draw(now) {
         frame = 0;
         if (!ready || gl.isContextLost()) return;
-        pointer.forEach((v, i) => { pointer[i] += (target[i] - v) * .05; });
-        power += ((signed ? 1 : 0) - power) * (signed ? .2 : .04);
-        if (still.matches) power = signed ? 1 : 0;
-        gl.uniform1f(uniform.time, still.matches ? 4 : now / 1000);
-        gl.uniform1f(uniform.pulse, still.matches ? 5 : Math.min((now - signedAt) / 1000, 60));
+        const frozen = still.matches || paused;
+        // The liquid keeps its own clock, so it resumes where it stopped.
+        if (!frozen) clock += Math.min(now - last, 100) / 1000;
+        last = now;
+        pointer.forEach((v, i) => { pointer[i] += (target[i] - v) * .1; });
+        power += ((signed ? 1 : 0) - power) * (signed ? .36 : .08);
+        if (frozen) power = signed ? 1 : 0;
+        gl.uniform1f(uniform.time, clock);
+        gl.uniform1f(uniform.pulse, frozen ? 5 : Math.min((now - signedAt) / 1000, 60));
         gl.uniform1f(uniform.power, power);
+        gl.uniform1f(uniform.fold, fold);
         gl.uniform2f(uniform.pointer, ...pointer);
         gl.uniform2f(uniform.origin, ...origin);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         canvas.classList.add('live');
-        if (!still.matches) start();
+        if (!frozen) start();
+    }
+    // Thirty frames a second is smooth enough for a slow liquid and saves battery.
+    function tick(now) {
+        frame = 0;
+        if (now - last < 30) start();
+        else draw(now);
     }
     function start() {
-        if (ready && visible && !frame) frame = requestAnimationFrame(draw);
+        if (ready && visible && !frame) frame = requestAnimationFrame(tick);
     }
 
     const image = new Image();
@@ -136,13 +152,20 @@
         for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, value);
         if (gl.getError()) return;
         ready = true;
+        button.hidden = false;
         new ResizeObserver(resize).observe(canvas);
     };
     image.src = 'assets/images/new-york-city.webp';
 
     new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; start(); }).observe(hero);
-    canvas.addEventListener('webglcontextlost', () => { ready = false; canvas.classList.remove('live'); });
+    canvas.addEventListener('webglcontextlost', () => { ready = false; button.hidden = true; canvas.classList.remove('live'); });
     still.addEventListener('change', start);
+    button.addEventListener('click', () => {
+        paused = !paused;
+        button.classList.toggle('paused', paused);
+        button.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} background motion`);
+        start();
+    });
     hero.addEventListener('pointermove', e => {
         if (e.pointerType !== 'mouse') return;
         const box = canvas.getBoundingClientRect();
