@@ -61,8 +61,7 @@ test('hero does not move when the web font arrives', async ({ page, browserName 
     const tops = () => page.evaluate(() => ['.hero h1', '.hero .actions', '.signer'].map(s => document.querySelector(s).getBoundingClientRect().top));
     const loaded = () => page.evaluate(() => [...document.fonts].some(f => f.family.includes('Instrument Sans') && f.status === 'loaded'));
     await page.goto('/index.html', { waitUntil: 'commit' });
-    await expect(page.locator('#contributions-stat')).toContainText('shipped');
-    // Browsers hide text for up to three seconds before they use the fallback, but its size already counts.
+    await expect(page.locator('.hero .button').first()).toHaveCSS('border-radius', '999px');
     const before = await tops();
     expect(await loaded()).toBe(false);
     release();
@@ -90,6 +89,8 @@ test('hero does not move when the web font arrives', async ({ page, browserName 
 test('missing pages get a page that leads back to the site', async ({ page }) => {
     // GitHub Pages serves this file at the missing address, so every path in it has to start at the root.
     await page.goto('/404.html');
+    const version = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').match(/site\.css\?v=\d+/)[0];
+    expect(version('404.html')).toBe(version('index.html'));
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
     await expect(page.locator('main .button').first()).toHaveCSS('border-radius', '999px');
     expect(await page.evaluate(() => [...document.querySelectorAll('[href], [src]')].map(e => e.getAttribute('href') ?? e.getAttribute('src')).filter(u => !/^(\/|https:|#main$)/.test(u)))).toEqual([]);
