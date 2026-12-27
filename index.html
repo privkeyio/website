@@ -129,18 +129,150 @@
         <section class="band services" id="services">
             <h2>Services</h2>
             <p class="intro">Software development, key management, auditing, and infrastructure since 2018.</p>
-            <div class="rows" id="services-list"></div>
+            <div class="rows" id="services-list">
+<details><summary><h3>Software Development</h3><p>Full-cycle development from design to production. Systems work in Rust, Zig, and C, plus the web and mobile layers on top of it.</p></summary><div class="more"><p>Building since 2018, from high-throughput systems to the apps in front of them.</p><div><b>What we do</b><ul><li>Full-Stack Development</li>
+<li>Security-First Architecture</li>
+<li>Open Source Contributions</li>
+<li>API &amp; Protocol Implementation</li></ul></div>
+<div><b>Where it fits</b><ul><li>Enterprise applications</li>
+<li>Bitcoin &amp; Lightning tooling</li>
+<li>Web &amp; mobile development</li>
+<li>Custom integrations</li></ul></div></div></details>
+<details><summary><h3>Key Management &amp; Custody</h3><p>Self-sovereign key infrastructure with FROST threshold signing, TEE enclave protection, and hidden volumes for plausible deniability.</p></summary><div class="more"><p>Keep delivers 2-of-3 multisig as a single Taproot signature with FROST, and with distributed key generation no single device, relay, or server holds or sees the full key. It adds TEE enclave protection, NIP-46 remote signing, and hidden volumes in one open-source stack.</p><div><b>What we do</b><ul><li>FROST Threshold Signatures</li>
+<li>TEE Enclave Security</li>
+<li>Hidden Volumes</li>
+<li>NIP-46 Remote Signing</li></ul></div>
+<div><b>Where it fits</b><ul><li>Enterprise self-custody setup</li>
+<li>Multi-party signing infrastructure</li>
+<li>AI agent key constraints</li>
+<li>Institutional wallet architecture</li></ul></div></div></details>
+<details><summary><h3>Lightning Infrastructure</h3><p>Lightning Network deployment, node hardening, channel management, and payment routing.</p></summary><div class="more"><p>We run Lightning infrastructure in production and help you do the same.</p><div><b>What we do</b><ul><li>Node Deployment &amp; Hardening</li>
+<li>Channel Security</li>
+<li>Liquidity Management</li>
+<li>Payment Routing</li></ul></div>
+<div><b>Where it fits</b><ul><li>Institutional Lightning nodes</li>
+<li>Payment processing infrastructure</li>
+<li>Cross-border settlement</li>
+<li>Liquidity provisioning</li></ul></div></div></details>
+<details><summary><h3>Security Auditing</h3><p>Audits for Bitcoin infrastructure, key management, Lightning nodes, and custody operations.</p></summary><div class="more"><p>We audit what matters: keys, signing infrastructure, and custody operations.</p><div><b>What we do</b><ul><li>Key Management Audits</li>
+<li>Node Security Assessment</li>
+<li>Penetration Testing</li>
+<li>Compliance Review</li></ul></div>
+<div><b>Where it fits</b><ul><li>Custody infrastructure audits</li>
+<li>Lightning node security review</li>
+<li>Key management assessment</li>
+<li>Pre-deployment security review</li></ul></div></div></details>
+<details><summary><h3>Nostr Infrastructure</h3><p>Relay deployment, NIP implementations, and decentralized identity built on Nostr.</p></summary><div class="more"><p>Wisp is our Zig relay, built for high throughput on modest hardware and self-hostable in one binary.</p><div><b>What we do</b><ul><li>Relay Deployment (Wisp)</li>
+<li>NIP Implementation</li>
+<li>Blossom Media Storage</li>
+<li>Decentralized Identity</li></ul></div>
+<div><b>Where it fits</b><ul><li>Enterprise relay deployment</li>
+<li>Private communication infrastructure</li>
+<li>Decentralized identity systems</li>
+<li>Lightning-integrated Nostr apps</li></ul></div></div></details>
+<details><summary><h3>Consulting</h3><p>Strategic guidance for Bitcoin adoption, self-custody implementation, and sovereign infrastructure planning.</p></summary><div class="more"><p>We help you own your infrastructure, from treasury strategy to full-stack deployment.</p><div><b>What we do</b><ul><li>Self-Custody Strategy</li>
+<li>Infrastructure Architecture</li>
+<li>Regulatory Guidance</li>
+<li>Technology Selection</li></ul></div>
+<div><b>Where it fits</b><ul><li>Bitcoin treasury planning</li>
+<li>Self-custody roadmap</li>
+<li>Infrastructure architecture</li>
+<li>Vendor-free sovereignty</li></ul></div></div></details>
+            </div>
         </section>
 
         <section class="band field" id="technology">
             <h2>Products</h2>
             <p class="intro">All MIT licensed. <a href="https://github.com/privkeyio" target="_blank" rel="noopener noreferrer">Explore all our open source work</a></p>
-            <div id="products"></div>
+            <div id="products">
+<div class="keep"><div><h3>Keep Ecosystem</h3><p>Self-custodial key management for Nostr and Bitcoin. An encrypted vault with FROST threshold signing and NIP-46 remote signing, spanning CLI, desktop, mobile, hardware, and cloud enclaves. With distributed key generation, 2-of-3 multisig survives the loss of any one share and the full key is never assembled: any two shares produce one ordinary Taproot signature, smaller than script multisig and indistinguishable from single-sig on chain.</p><div class="actions"><a href="https://docs.privkey.io/keep/" target="_blank" rel="noopener noreferrer" class="button plain">Read the docs</a><a href="https://github.com/privkeyio/keep" target="_blank" rel="noopener noreferrer" class="button plain">Source</a></div></div><ul class="items"><li><a href="https://github.com/privkeyio/keep" target="_blank" rel="noopener noreferrer" class="item"><b>Keep</b><small>Rust</small><span>Encrypted vault: CLI, desktop app &amp; Nitro Enclave signing</span></a></li>
+<li><a href="https://github.com/privkeyio/keep-android" target="_blank" rel="noopener noreferrer" class="item"><b>Keep Android</b><small>Kotlin</small><span>FROST mobile signer with NIP-55 and NIP-46</span></a></li>
+<li><a href="https://github.com/privkeyio/keep-esp32" target="_blank" rel="noopener noreferrer" class="item"><b>Keep ESP32</b><small>C</small><span>Air-gapped ESP32-S3 hardware signer</span></a></li>
+<li><a href="https://github.com/start9-community/keep-startos" target="_blank" rel="noopener noreferrer" class="item"><b>Keep StartOS</b><small>TypeScript</small><span>Always-on FROST co-signer node</span></a></li>
+<li><a href="https://docs.privkey.io/keep-node/" target="_blank" rel="noopener noreferrer" class="item"><b>Keep Node</b><small>NixOS</small><span>Threshold-unlocked appliance running Keep and Vaultwarden</span></a></li></ul></div>
+<div class="group"><h3>Libraries</h3><ul class="items"><li><a href="https://github.com/privkeyio/libnostr-c" target="_blank" rel="noopener noreferrer" class="item"><b>libnostr-c</b><small>C</small><span>Portable C library for Nostr with NIP-44 encryption, Lightning zaps, and full relay-side support for embedded systems.</span></a></li>
+<li><a href="https://github.com/privkeyio/libnostr-z" target="_blank" rel="noopener noreferrer" class="item"><b>libnostr-z</b><small>Zig</small><span>Zig library for the Nostr protocol with broad NIP coverage, from events and relays to NIP-46 signing and NWC.</span></a></li></ul></div>
+<div class="group"><h3>Apps &amp; Tools</h3><ul class="items"><li><a href="https://github.com/privkeyio/wisp" target="_blank" rel="noopener noreferrer" class="item"><b>wisp</b><small>Zig</small><span>Fast, lightweight self-hostable Nostr relay with spider mode that syncs notes from people you follow.</span></a></li>
+<li><a href="https://github.com/privkeyio/readstr" target="_blank" rel="noopener noreferrer" class="item"><b>Readstr</b><small>TypeScript</small><span>Google Reader-style app combining RSS, Nostr long-form, and video feeds, with Nostr sync and a Chrome extension.</span></a></li>
+<li><a href="https://github.com/privkeyio/puck" target="_blank" rel="noopener noreferrer" class="item"><b>puck</b><small>Zig</small><span>Nostr Wallet Connect (NIP-47) server so apps like Alby, Amethyst, and Damus can pay from your LNbits wallet.</span></a></li>
+<li><a href="https://github.com/privkeyio/taproot-assets-rest-gateway" target="_blank" rel="noopener noreferrer" class="item"><b>Taproot Assets Gateway</b><small>Rust</small><span>REST proxy that makes Lightning Labs' tapd usable from web apps with CORS and simplified macaroon auth.</span></a></li>
+<li><a href="https://github.com/privkeyio/noz" target="_blank" rel="noopener noreferrer" class="item"><b>noz</b><small>Zig</small><span>Small, fast Nostr command-line tool for signing, publishing, querying, and decoding NIP-19 entities.</span></a></li>
+<li><a href="https://bosun.privkey.io" target="_blank" rel="noopener noreferrer" class="item"><b>bosun</b><small>Python</small><span>Tracks PR review and triage status across Bitcoin forks.</span></a></li></ul></div>
+            </div>
         </section>
 
         <section class="band ledger" id="contributions">
-            <h2 class="tally" id="contributions-stat">Community contributions</h2>
-            <div class="rows" id="contributions-list"></div>
+            <h2 class="tally" id="contributions-stat">120 contributions shipped across 31 open-source projects</h2>
+            <div class="rows" id="contributions-list">
+<details open=""><summary><h3>Bitcoin Infrastructure</h3><span>54 shipped</span></summary><ul><li><div><a href="https://github.com/bitcoinknots/bitcoin/releases" target="_blank" rel="noopener noreferrer">Bitcoin Knots</a><small>51 shipped</small></div>
+<div><p>Consensus, mempool policy, P2P, and GUI fixes across six releases</p><div class="links"><a href="https://github.com/bitcoinknots/bitcoin/releases/tag/v29.5.1.knots20260508" target="_blank" rel="noopener noreferrer">v29.5.1 (5)</a><a href="https://github.com/bitcoinknots/bitcoin/releases/tag/v29.5.knots20260508" target="_blank" rel="noopener noreferrer">v29.5 (4)</a><a href="https://github.com/bitcoinknots/bitcoin/releases/tag/v29.4.3.knots20260508" target="_blank" rel="noopener noreferrer">v29.4.3 (10)</a><a href="https://github.com/bitcoinknots/bitcoin/releases/tag/v29.4.1.knots20260508" target="_blank" rel="noopener noreferrer">v29.4.1 (5)</a><a href="https://github.com/bitcoinknots/bitcoin/releases/tag/v29.4.knots20260508" target="_blank" rel="noopener noreferrer">v29.4 (14)</a><a href="https://github.com/bitcoinknots/bitcoin/releases/tag/v29.3.knots20260508" target="_blank" rel="noopener noreferrer">v29.3 (13)</a></div></div></li>
+<li><div><a href="https://github.com/bitcoin/bitcoin/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Bitcoin Core</a><small>3 shipped</small></div>
+<div><p>External signer fingerprint validation, pruned-node recovery guidance, and RPC console wallet sync</p><div class="links"><a href="https://github.com/bitcoin/bitcoin/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Merged PRs (2)</a><a href="https://github.com/bitcoin-core/gui/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">GUI (1)</a></div></div></li>
+<li><div><a href="https://github.com/privkeyio/Fulcrum/releases" target="_blank" rel="noopener noreferrer">Fulcrum</a><small>Maintained by us</small></div>
+<div><p>Electrum server releases we maintain, also packaged for StartOS</p><div class="links"><a href="https://github.com/privkeyio/Fulcrum/releases" target="_blank" rel="noopener noreferrer">Releases</a><a href="https://github.com/privkeyio/fulcrum-startos/releases" target="_blank" rel="noopener noreferrer">StartOS package</a></div></div></li></ul></details>
+<details><summary><h3>Bitcoin Libraries</h3><span>7 shipped</span></summary><ul><li><div><a href="https://github.com/rust-bitcoin/rust-bitcoin/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Rust Bitcoin</a><small>2 PRs</small></div>
+<div><p>Witness item size limit and relative locktime off-by-one fix</p></div></li>
+<li><div><a href="https://github.com/rust-bitcoin/rust-miniscript/pull/906" target="_blank" rel="noopener noreferrer">Rust Miniscript</a></div>
+<div><p>Taptree-native policy compilation</p></div></li>
+<li><div><a href="https://github.com/bitcoindevkit/bdk/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">BDK</a><small>2 PRs</small></div>
+<div><p>Rustdoc examples and RPC emitter documentation</p></div></li>
+<li><div><a href="https://github.com/bennyhodl/dlcdevkit/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">DLC Dev Kit</a><small>2 PRs</small></div>
+<div><p>Oracle announcement creation and hardcoded credential removal</p></div></li>
+<li><div><a href="https://github.com/privkeyio/embit/releases" target="_blank" rel="noopener noreferrer">embit</a><small>Maintained by us</small></div>
+<div><p>Python Bitcoin library releases we maintain for our SeedSigner builds</p></div></li></ul></details>
+<details><summary><h3>Bitcoin Wallets</h3><span>18 shipped</span></summary><ul><li><div><a href="https://github.com/Coldcard/firmware/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Coldcard</a><small>2 shipped</small></div>
+<div><p>RNG self-test fault handling before VM init and multisig test ordering fix</p><div class="links"><a href="https://github.com/Coldcard/firmware/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Merged PRs (2)</a><a href="https://github.com/privkeyio/cc-firmware/releases" target="_blank" rel="noopener noreferrer">Our builds</a></div></div></li>
+<li><div><a href="https://github.com/SeedSigner/seedsigner/pull/1042" target="_blank" rel="noopener noreferrer">SeedSigner</a></div>
+<div><p>Parse OP_RETURN push opcode in PSBT outputs</p><div class="links"><a href="https://github.com/SeedSigner/seedsigner/pull/1042" target="_blank" rel="noopener noreferrer">Merged PR</a><a href="https://github.com/privkeyio/seedsigner/releases" target="_blank" rel="noopener noreferrer">Our builds</a></div></div></li>
+<li><div><a href="https://github.com/sparrowwallet/sparrow/releases/tag/2.3.1" target="_blank" rel="noopener noreferrer">Sparrow</a></div>
+<div><p>Hide amounts, and the base of our Shrike wallet</p><div class="links"><a href="https://github.com/sparrowwallet/sparrow/releases/tag/2.3.1" target="_blank" rel="noopener noreferrer">v2.3.1</a><a href="https://shrikewallet.com" target="_blank" rel="noopener noreferrer">Shrike</a></div></div></li>
+<li><div><a href="https://github.com/privkeyio/trezor-firmware/releases" target="_blank" rel="noopener noreferrer">Trezor</a><small>Maintained by us</small></div>
+<div><p>Firmware releases we maintain</p></div></li>
+<li><div><a href="https://github.com/ZeusLN/zeus/pull/3380" target="_blank" rel="noopener noreferrer">Zeus</a></div>
+<div><p>Reload invoice on restart</p></div></li>
+<li><div><a href="https://github.com/SatoshiPortal/bullbitcoin-mobile/pull/1345" target="_blank" rel="noopener noreferrer">Bull Bitcoin</a></div>
+<div><p>Hide exchange features for restricted regions</p></div></li>
+<li><div><a href="https://github.com/bitcoinppl/cove/pull/1296" target="_blank" rel="noopener noreferrer">Cove</a></div>
+<div><p>Self-signed Electrum certificate pinning for self-hosted servers (co-author)</p></div></li>
+<li><div><a href="https://github.com/wizardsardine/liana/pull/1902" target="_blank" rel="noopener noreferrer">Liana</a></div>
+<div><p>User-Agent header support</p></div></li>
+<li><div><a href="https://github.com/TibaneLabs/catcard/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Catcard</a><small>9 PRs</small></div>
+<div><p>Clean-room Coldcard firmware: PSBT, descriptor, USB, and PIN-handling hardening</p></div></li>
+<li><div><a href="https://github.com/schjonhaug/canary/pull/616" target="_blank" rel="noopener noreferrer">Canary</a></div>
+<div><p>Drop compromised emSign CA root from TLS trust</p></div></li></ul></details>
+<details><summary><h3>Lightning</h3><span>13 shipped</span></summary><ul><li><div><a href="https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/releases/tag/v0.2.5" target="_blank" rel="noopener noreferrer">LDK (Rust Lightning)</a><small>3 shipped</small></div>
+<div><p>Reported security fixes and blinded path fee and CLTV fixes</p><div class="links"><a href="https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/releases/tag/v0.2.5" target="_blank" rel="noopener noreferrer">v0.2.5 security fixes</a><a href="https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/pulls/4836" target="_blank" rel="noopener noreferrer">Blinded path fee</a><a href="https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/pulls/5126" target="_blank" rel="noopener noreferrer">One-hop CLTV delta</a></div></div></li>
+<li><div><a href="https://github.com/ElementsProject/lightning/releases/tag/v26.06.10" target="_blank" rel="noopener noreferrer">Core Lightning</a><small>5 shipped</small></div>
+<div><p>Reported security fixes, plus NULL deref, Elements challenge, and bitcoind reaping fixes</p><div class="links"><a href="https://github.com/ElementsProject/lightning/releases/tag/v26.06.10" target="_blank" rel="noopener noreferrer">v26.06.10 security fixes (2)</a><a href="https://github.com/ElementsProject/lightning/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Merged PRs (3)</a><a href="https://github.com/privkeyio/lightning/releases" target="_blank" rel="noopener noreferrer">Our builds</a><a href="https://github.com/privkeyio/cln-startos/releases" target="_blank" rel="noopener noreferrer">StartOS package</a></div></div></li>
+<li><div><a href="https://github.com/lightning/bolts/pull/1278" target="_blank" rel="noopener noreferrer">Lightning BOLTs</a></div>
+<div><p>Add security policy</p></div></li>
+<li><div><a href="https://github.com/Blockstream/greenlight/pull/612" target="_blank" rel="noopener noreferrer">Greenlight</a></div>
+<div><p>Switch to uv package manager</p></div></li>
+<li><div><a href="https://github.com/vincenzopalazzo/lampo.rs/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Lampo</a><small>3 PRs</small></div>
+<div><p>Refuse to overwrite a wallet seed, header decoding, and channel reporting</p></div></li></ul></details>
+<details><summary><h3>Nostr Apps</h3><span>12 shipped</span></summary><ul><li><div><a href="https://github.com/greenart7c3/Amber/pull/255" target="_blank" rel="noopener noreferrer">Amber</a></div>
+<div><p>Export all accounts</p></div></li>
+<li><div><a href="https://github.com/hedwig-corp/bitchat-to-sonar/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Sonar</a><small>8 PRs</small></div>
+<div><p>Hostile-peer hardening for mesh identity, Noise sessions, and desktop secrets</p></div></li>
+<li><div><a href="https://github.com/Routstr/routstr-core/pull/189" target="_blank" rel="noopener noreferrer">Routstr Core</a></div>
+<div><p>Fix USD pricing fees</p></div></li>
+<li><div><a href="https://github.com/Routstr/routstr-chat/pull/67" target="_blank" rel="noopener noreferrer">Routstr Chat</a></div>
+<div><p>Invoice history and persistence</p></div></li>
+<li><div><a href="https://github.com/PlebOne/Nostr-Feedz/pull/2" target="_blank" rel="noopener noreferrer">Nostr-Feedz</a></div>
+<div><p>Chrome browser extension</p></div></li></ul></details>
+<details><summary><h3>Cryptography &amp; Protocols</h3><span>2 shipped</span></summary><ul><li><div><a href="https://github.com/ZcashFoundation/frost/pull/987" target="_blank" rel="noopener noreferrer">ZF FROST</a></div>
+<div><p>ZeroizeOnDrop for signing nonces</p></div></li>
+<li><div><a href="https://github.com/hoytech/negentropy/pull/17" target="_blank" rel="noopener noreferrer">Negentropy</a></div>
+<div><p>Fix off-by-one heap buffer overflow</p></div></li></ul></details>
+<details><summary><h3>Developer Tools</h3><span>14 shipped</span></summary><ul><li><div><a href="https://github.com/aaif-goose/goose/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">Goose</a><small>2 PRs</small></div>
+<div><p>Auto-compact on context limit and zero-config GUI providers</p></div></li>
+<li><div><a href="https://github.com/karlseguin/http.zig/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">http.zig</a><small>8 PRs</small></div>
+<div><p>Use-after-free, shutdown, and websocket read fixes</p></div></li>
+<li><div><a href="https://github.com/karlseguin/websocket.zig/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago" target="_blank" rel="noopener noreferrer">websocket.zig</a><small>3 PRs</small></div>
+<div><p>Connect and TLS handshake timeouts and read-timeout safety</p></div></li>
+<li><div><a href="https://github.com/DesobedienteTecnologico/dtails/pull/52" target="_blank" rel="noopener noreferrer">DTails</a></div>
+<div><p>Add Bitcoin Knots support</p></div></li></ul></details>
+            </div>
         </section>
 
         <section class="band" id="who-we-are">
@@ -148,8 +280,15 @@
                 <h2>Who we are</h2>
                 <p class="intro">Founded by cybersecurity veterans with 30+ years of combined experience. We build privacy-first, high-performance infrastructure for Bitcoin, Lightning, and Nostr. Open source. Self-hostable. No vendor lock-in.</p>
             </div>
-            <dl class="values" id="highlights"></dl>
-            <div class="team" id="team"></div>
+            <dl class="values" id="highlights">
+<div><dt>Open Source First</dt><dd>Trust through transparency. Audit and self-host our core tools.</dd></div>
+<div><dt>AI + Policy</dt><dd>AI agents need guardrails. We build signing with policy controls.</dd></div>
+<div><dt>Self-Sovereign</dt><dd>Own your data, identity, and money without third-party custody.</dd></div>
+            </dl>
+            <div class="team" id="team">
+<article><div class="photo"><img src="assets/images/william_profile.jpg" alt="William K. Santiago" width="800" height="800" loading="lazy"></div><h3>William K. Santiago</h3><p>Founder &amp; CEO</p><p>30+ years in cybersecurity. Pioneered institutional Bitcoin infrastructure starting in 2011. Directed enterprise Bitcoin deployments for large corporations. BS in Management Information Systems, University of South Florida.</p><div class="social"><a href="https://github.com/wksantiago" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://linkedin.com/in/wksantiago" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://x.com/williamsantiago" target="_blank" rel="noopener noreferrer">X</a></div></article>
+<article><div class="photo"><img src="assets/images/kyle_profile.jpg" alt="Kyle W. Santiago" width="800" height="800" loading="lazy"></div><h3>Kyle W. Santiago</h3><p>Founder &amp; CTO</p><p>Open-source systems engineer building in Rust, C, and Zig. Contributor to Bitcoin Core, Bitcoin Knots, Core Lightning, LDK, and BDK, and author of PrivKey's Keep signing stack, Wisp relay, and Nostr protocol libraries. BS &amp; MS in Cybersecurity from the University of South Florida.</p><div class="social"><a href="https://github.com/kwsantiago" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://linkedin.com/in/kwsantiago" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://x.com/kwsantiago" target="_blank" rel="noopener noreferrer">X</a></div></article>
+            </div>
         </section>
 
         <section class="band field" id="resources">

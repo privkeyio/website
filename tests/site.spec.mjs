@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { SECTIONS, emptySections, fillSections } from '../scripts/sections.mjs';
 
 const FEED = 'https://api.rss2json.com/**';
 const FORM = 'https://formspree.io/**';
@@ -9,6 +11,12 @@ async function fillForm(page, name = 'Satoshi') {
     await page.getByLabel('Email').fill('satoshi@example.com');
     await page.getByLabel('What do you need?').fill('A review of our custody setup.');
 }
+
+// Without the saved copy, a section only has content if the script rendered it.
+const serveEmptied = page => page.route('**/index.html', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: emptySections(await response.text()).replace('; upgrade-insecure-requests', '') });
+});
 
 test.beforeEach(async ({ context, browserName }) => {
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.request().isNavigationRequest() ? route.fulfill({ body: '' }) : route.abort());
@@ -47,11 +55,20 @@ test('renders without script errors or horizontal overflow', async ({ page }) =>
 });
 
 test('every section renders its data', async ({ page }) => {
+    await serveEmptied(page);
     await page.goto('/index.html');
     for (const selector of ['#services-list details', '#products .keep .item', '#products .group .item', '#contributions-list details', '#highlights dt', '#team article']) {
         await expect(page.locator(selector), selector).not.toHaveCount(0);
     }
     expect(await page.locator('body').innerText()).not.toMatch(/undefined|\[object/);
+});
+
+test('index.html holds the same content that the script renders', async ({ page }) => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    await serveEmptied(page);
+    await page.goto('/index.html');
+    const contents = await page.evaluate(ids => ids.map(id => document.getElementById(id).innerHTML), SECTIONS);
+    expect(fillSections(html, contents) === html, 'index.html is out of date, run npm run prerender').toBe(true);
 });
 
 test('services and contribution categories expand and collapse', async ({ page }) => {
