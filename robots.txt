@@ -10,6 +10,7 @@ Disallow: /.git/
 Disallow: /node_modules/
 Disallow: *.map
 Disallow: /tests/
+Disallow: /scripts/
 Disallow: /playwright.config.mjs
 Disallow: /package.json
 Disallow: /package-lock.json
