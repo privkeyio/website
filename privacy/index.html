@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/icon/privkey-32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icon/privkey-180.png">
     <link rel="manifest" href="/manifest.json">
-    <link rel="stylesheet" href="/assets/css/site.css?v=8">
+    <link rel="stylesheet" href="/assets/css/site.css?v=9">
 </head>
 <body>
     <a href="#main" class="skip">Skip to main content</a>
@@ -40,7 +40,7 @@
             <h2 id="overview">1. Overview</h2>
             <p>PrivKey LLC ("PrivKey," "we," "us") provides cybersecurity, blockchain, and digital asset security services from Tampa, Florida. Privacy and operational security are the substance of our work, and we hold ourselves to the practices we recommend to clients.</p>
             <p>This Policy explains what personal information we collect, why, who we share it with, how long we keep it, and the rights you have. It covers privkey.io (the "Site"), our services, and our sales, marketing, and recruiting activities.</p>
-            <p>"The Site" means the pages at privkey.io only. Our subdomains, such as docs.privkey.io and bosun.privkey.io, work differently. They may load fonts from Google, which receives your IP address, or save settings in your browser.</p>
+            <p>"The Site" means the pages at privkey.io only. Our subdomains, such as blog.privkey.io, docs.privkey.io and bosun.privkey.io, work differently. They may load fonts, scripts or images from other companies, such as Google and jsDelivr, which receive your IP address, and they may save information in your browser.</p>
             <p><strong>Scope note.</strong> When we perform services under contract for a business client, we typically act as a <strong>processor</strong> (or "service provider") for personal data in that client's systems. Our client's own privacy notice governs that data, and this Policy governs our direct relationship with you. Section 9 addresses what we do with data encountered during an engagement.</p>
             <h2 id="our-privacy-commitments">2. Our Privacy Commitments</h2>
             <p>We commit to the following, and these are enforceable statements, not aspirations:</p>
@@ -70,7 +70,7 @@
             <p>What is still collected as a technical consequence of serving the Site:</p>
             <ul>
                 <li><strong>Server access logs</strong> kept by our hosting provider: IP address, timestamp, requested URL, referring URL, and user agent string. The provider holds and uses these for security, abuse detection, and delivery of the Site, and retains them under its own schedule.</li>
-                <li><strong>One third-party request for our blog posts.</strong> When the homepage loads, your browser fetches our newsletter feed from rss2json. That discloses your IP address, your user agent, and the fact that the request came from privkey.io. We do not control its logging.</li>
+                <li><strong>One third-party request for our blog posts.</strong> When the homepage loads, your browser fetches our blog feed from rss2json. That discloses your IP address, your user agent, and the fact that the request came from privkey.io. We do not control its logging.</li>
                 <li><strong>The contact form.</strong> When you send a message, your browser sends it straight to Formspree, which can also see your IP address and user agent.</li>
             </ul>
             <p>Every font, script, stylesheet, and image on the Site is served from privkey.io itself.</p>
@@ -100,15 +100,15 @@
             <h2 id="how-we-share-information">5. How We Share Information</h2>
             <p>We disclose personal information only as follows:</p>
             <p><strong>5.1 Service providers.</strong> We share only what each provider needs to do its job. Each one handles that information under its own terms and privacy policy, and under a data processing agreement where we have one in place.</p>
-            <p>The following providers receive data through the Site itself. Formspree keeps a copy of each message until we delete it. Setmore and Substack receive data only if you follow our links to them.</p>
+            <p>The following providers receive data through the Site itself. Formspree keeps a copy of each message until we delete it. Setmore receives data only if you follow our link to it. We run our blog, blog.privkey.io, ourselves. It stores the name and email address you enter if you subscribe, and Mailgun delivers the emails.</p>
             <div class="wide" role="region" aria-label="Providers that receive data through the Site" tabindex="0">
                 <table>
                     <thead><tr><th scope="col">Category</th><th scope="col">Purpose</th><th scope="col">Data involved</th><th scope="col">Provider</th></tr></thead>
                     <tbody>
                         <tr><td>Contact form processing</td><td>Deliver messages sent through the form on privkey.io</td><td>Name, email, referral source, message text, IP address and user agent</td><td>Formspree</td></tr>
-                        <tr><td>Newsletter</td><td>Publishing our blog and sending it to subscribers</td><td>Email address if you subscribe, and what Substack collects when you visit it</td><td>Substack</td></tr>
+                        <tr><td>Newsletter</td><td>Delivering blog and subscription emails</td><td>Name and email address if you subscribe</td><td>Mailgun</td></tr>
                         <tr><td>Appointment scheduling</td><td>Booking consultations</td><td>Name, email, meeting details you enter</td><td>Setmore</td></tr>
-                        <tr><td>Feed retrieval</td><td>Rendering our newsletter feed on the Site</td><td>IP address and user agent, disclosed by your browser</td><td>rss2json</td></tr>
+                        <tr><td>Feed retrieval</td><td>Showing our blog posts on the Site</td><td>IP address and user agent, disclosed by your browser</td><td>rss2json</td></tr>
                         <tr><td>Site hosting</td><td>Serving privkey.io, access logs</td><td>IP address, request metadata</td><td>GitHub Pages (GitHub, Inc.)</td></tr>
                     </tbody>
                 </table>
@@ -140,7 +140,7 @@
             <p>Where the law requires a transfer mechanism for client data, we agree one with the client in writing, such as the European Commission's <strong>Standard Contractual Clauses</strong> or the UK International Data Transfer Addendum. To ask about a transfer that affects you, email <a href="mailto:privacy@privkey.io">privacy@privkey.io</a>.</p>
             <h2 id="cookies-and-tracking">7. Cookies and Tracking</h2>
             <p><strong>7.1 The Site sets no cookies.</strong> privkey.io is a static site. It does not set cookies of any kind, does not use browser local or session storage, and carries no analytics, advertising, retargeting, or conversion tags. There is nothing to consent to and nothing to opt out of, so we do not present a cookie banner.</p>
-            <p>Your browser still discloses your IP address and user agent to GitHub, which hosts the Site, to rss2json, which supplies our newsletter feed, and to Formspree when you send a message, as described in Sections 3.2 and 5.1.</p>
+            <p>Your browser still discloses your IP address and user agent to GitHub, which hosts the Site, to rss2json, which supplies our blog feed, and to Formspree when you send a message, as described in Sections 3.2 and 5.1.</p>
             <p><strong>7.2 If this changes.</strong> We will not deploy analytics or any non-essential cookie without first implementing a consent mechanism that meets the requirements of the laws applicable to the visitor, and updating this Section before the technology goes live.</p>
             <p><strong>7.3 Global Privacy Control.</strong> We do not sell or share personal information, so there is no sale or sharing to opt out of. Should that ever change, we will honor the Global Privacy Control (GPC) signal as a valid opt-out request where applicable law requires.</p>
             <p><strong>7.4 Do Not Track.</strong> Browser DNT signals lack a common standard. Because we perform no tracking, there is no tracking for a DNT signal to disable. We place no third-party tracking tools on the Site.</p>

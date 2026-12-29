@@ -1,6 +1,6 @@
 'use strict';
 
-const FEED = 'https://api.rss2json.com/v1/api.json?rss_url=https://privkey.substack.com/feed';
+const FEED = 'https://api.rss2json.com/v1/api.json?rss_url=https://blog.privkey.io/rss/';
 
 const merged = repo => `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3Akwsantiago`;
 const DATA = {
@@ -207,12 +207,18 @@ function renderAbout() {
         </article>`);
 }
 
+// One post slug only, never Ghost's admin, member or RSS pages. Percent escapes must be non-ASCII.
+const POST_URL = /^https:\/\/blog\.privkey\.io\/(?!(?:ghost|members|rss)\/)(?:[\w\-\p{L}\p{M}\p{N}]|%[89a-f][\da-f])+\/$/iu;
+
 function safePostUrl(url) {
-    return /^https:\/\/privkey\.substack\.com\/[\w\-./?=&%#\p{L}\p{M}\p{N}]*$/u.test(url) ? escapeHtml(url) : 'https://privkey.substack.com/';
+    // The length cap keeps a huge link from overflowing the regex stack.
+    const home = 'https://blog.privkey.io/';
+    const ok = typeof url === 'string' && url.length < 3000 && url.startsWith(home) && POST_URL.test(url);
+    return ok ? escapeHtml(url) : home;
 }
 
 function clip(str, max = 120) {
-    const chars = [...str];
+    const chars = [...str.slice(0, 1000)];
     return chars.length > max ? chars.slice(0, max).join('').trimEnd() + '...' : str;
 }
 
@@ -225,7 +231,7 @@ function excerpt(html) {
 }
 
 function postDate(value) {
-    const date = new Date(String(value).replace(' ', 'T'));
+    const date = new Date(typeof value === 'string' ? value.replace(' ', 'T') : NaN);
     return isNaN(date) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
@@ -238,7 +244,7 @@ async function renderPosts() {
         if (status !== 'ok' || !valid.length) throw new Error('feed unavailable');
         posts.innerHTML = each(valid.slice(0, 6), p => link(safePostUrl(p.link), `<time>${postDate(p.pubDate)}</time><h3>${escapeHtml(clip(p.title.trim()))}</h3><p>${escapeHtml(excerpt(p.description))}</p>`, 'post'));
     } catch {
-        posts.innerHTML = `<p class="loading">${link('https://privkey.substack.com/', 'Read the posts on Substack')}</p>`;
+        posts.innerHTML = `<p class="loading">${link('https://blog.privkey.io/', 'Read the posts on our blog')}</p>`;
     }
 }
 
