@@ -147,6 +147,52 @@ test('external links are https and open safely', async ({ page }) => {
     expect(bad).toEqual([]);
 });
 
+test('spacing and borders come from the design system', () => {
+    const css = readFileSync(new URL('../assets/css/site.css', import.meta.url), 'utf8');
+    const values = pattern => [...css.matchAll(pattern)].map(m => m[1].trim());
+    expect(values(/[ {](?:margin|padding|gap|row-gap|column-gap)[a-z-]*: ([^;}]+)/g).filter(v => /\d(px|rem|em)\b/.test(v) && !v.includes('--tap'))).toEqual([]);
+    expect(values(/border-color: ([^;}]+)/g).filter(v => !/^var\(--(field|mint|error)\)$/.test(v))).toEqual([]);
+    expect(values(/border[a-z-]*: 1px solid ([^;}]+)/g).filter(v => !/^(transparent|var\(--(rule|edge|field)\))$/.test(v))).toEqual([]);
+});
+
+test('standalone links and controls are easy to tap', async ({ page }) => {
+    await page.goto('/index.html');
+    await expect(page.locator('#posts a')).toBeVisible();
+    await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+    const small = await page.evaluate(() => [...document.querySelectorAll('a, button, summary, input, select, textarea')]
+        .filter(e => e.checkVisibility() && !e.closest('p:not(.loading), .trap') && !e.matches('.skip') && e.getBoundingClientRect().height < 43.9)
+        .map(e => `${e.textContent.trim()} ${e.getBoundingClientRect().height}`));
+    expect(small).toEqual([]);
+    const covered = await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = 'auto';
+        return [...document.querySelectorAll('main a, main button, footer a')].filter(e => e.checkVisibility() && !e.closest('p')).filter(e => {
+            e.scrollIntoView({ block: 'center' });
+            const box = e.getBoundingClientRect();
+            return [.15, .5, .85].some(at => !e.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height * at)));
+        }).map(e => e.textContent.trim());
+    });
+    expect(covered, 'something sits on top of these').toEqual([]);
+});
+
+test('open and close icons survive high contrast mode', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit has no forced colors');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/index.html');
+    const [icon, text] = await page.locator('summary').first().evaluate(e => [getComputedStyle(e, '::before').backgroundColor, getComputedStyle(document.body).color]);
+    expect(icon).toBe(text);
+    await expect(page.locator('select')).toHaveCSS('background-image', 'none');
+});
+
+test('rows that are links show an arrow', async ({ page }) => {
+    await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [{ title: 'One', link: 'https://blog.privkey.io/one/', pubDate: '2026-11-10 12:00:00', description: 'x' }] } }));
+    await page.goto('/index.html');
+    await expect(page.locator('#posts .post')).toHaveCount(1);
+    const marks = await page.evaluate(() => [...document.querySelectorAll('.item b, .post h3')].map(e => getComputedStyle(e, '::after').backgroundImage));
+    expect(marks.length).toBeGreaterThan(1);
+    for (const mark of marks) expect(mark).toContain('arrow.svg');
+    for (const name of ['arrow', 'chevron']) expect((await page.request.get(`/assets/images/${name}.svg`)).ok()).toBe(true);
+});
+
 test('in-page links point at real sections', async ({ page }) => {
     await page.goto('/index.html');
     expect(await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].filter(a => !document.querySelector(a.hash)).map(a => a.hash))).toEqual([]);
