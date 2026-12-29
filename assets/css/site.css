@@ -159,7 +159,7 @@ summary p { color: var(--soft); }
 .ledger small { display: block; font-size: var(--small); color: var(--soft); }
 .links { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
 .links a { font-size: var(--small); }
-.links a, .social a, .facts dd a, .ledger li a:first-child { display: inline-flex; align-items: center; min-height: var(--tap); }
+.links a, .social a, .facts dd a, .loading a, .ledger li a:first-child { display: inline-flex; align-items: center; min-height: var(--tap); }
 /* The tap area reaches past the text without pushing its neighbors away. */
 .facts dd a, .ledger li > div:first-child a { position: relative; margin-block: calc((1.55em - var(--tap)) / 2); }
 
@@ -261,6 +261,11 @@ footer img { width: 200px; height: auto; }
     :root { interpolate-size: allow-keywords; }
     details::details-content { block-size: 0; overflow: clip; transition: block-size .35s ease, content-visibility .35s allow-discrete; }
     details[open]::details-content { block-size: auto; }
+}
+
+@media (forced-colors: active) {
+    select { appearance: auto; padding-right: var(--s3); background-image: none; }
+    summary::before, summary::after { forced-color-adjust: none; background: CanvasText; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
