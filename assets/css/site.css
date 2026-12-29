@@ -161,7 +161,7 @@ summary p { color: var(--soft); }
 .links a { font-size: var(--small); }
 .links a, .social a, .facts dd a, .ledger li a:first-child { display: inline-flex; align-items: center; min-height: var(--tap); }
 /* The tap area reaches past the text without pushing its neighbors away. */
-.facts dd a, .ledger li > div:first-child a { margin-block: calc((1.55em - var(--tap)) / 2); }
+.facts dd a, .ledger li > div:first-child a { position: relative; margin-block: calc((1.55em - var(--tap)) / 2); }
 
 .values { display: grid; gap: var(--s5) var(--s8); margin-top: var(--block); }
 .values dt { font-size: var(--body); font-weight: 600; }

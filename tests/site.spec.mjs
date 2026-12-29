@@ -161,6 +161,15 @@ test('standalone links and controls are easy to tap', async ({ page }) => {
         .filter(e => e.checkVisibility() && !e.closest('p, .trap') && !e.matches('.skip') && e.getBoundingClientRect().height < 43.9)
         .map(e => `${e.textContent.trim()} ${e.getBoundingClientRect().height}`));
     expect(small).toEqual([]);
+    const covered = await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = 'auto';
+        return [...document.querySelectorAll('main a, main button, footer a')].filter(e => e.checkVisibility() && !e.closest('p')).filter(e => {
+            e.scrollIntoView({ block: 'center' });
+            const box = e.getBoundingClientRect();
+            return [.15, .5, .85].some(at => !e.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height * at)));
+        }).map(e => e.textContent.trim());
+    });
+    expect(covered, 'something sits on top of these').toEqual([]);
 });
 
 test('rows that are links show an arrow', async ({ page }) => {
