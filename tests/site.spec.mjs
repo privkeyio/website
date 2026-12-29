@@ -163,6 +163,16 @@ test('standalone links and controls are easy to tap', async ({ page }) => {
     expect(small).toEqual([]);
 });
 
+test('rows that are links show an arrow', async ({ page }) => {
+    await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [{ title: 'One', link: 'https://blog.privkey.io/one/', pubDate: '2026-11-10 12:00:00', description: 'x' }] } }));
+    await page.goto('/index.html');
+    await expect(page.locator('#posts .post')).toHaveCount(1);
+    const marks = await page.evaluate(() => [...document.querySelectorAll('.item b, .post h3')].map(e => getComputedStyle(e, '::after').backgroundImage));
+    expect(marks.length).toBeGreaterThan(1);
+    for (const mark of marks) expect(mark).toContain('arrow.svg');
+    for (const name of ['arrow', 'chevron']) expect((await page.request.get(`/assets/images/${name}.svg`)).ok()).toBe(true);
+});
+
 test('in-page links point at real sections', async ({ page }) => {
     await page.goto('/index.html');
     expect(await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].filter(a => !document.querySelector(a.hash)).map(a => a.hash))).toEqual([]);
