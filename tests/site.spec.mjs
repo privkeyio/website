@@ -45,7 +45,7 @@ test('renders without script errors or horizontal overflow', async ({ page }) =>
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('/index.html');
     await expect(page.locator('#contributions-stat')).toHaveText(/^\d+ contributions shipped across \d+ open-source projects$/);
-    await expect(page.locator('#posts a')).toHaveText('Read the posts on Substack');
+    await expect(page.locator('#posts a')).toHaveText('Read the posts on our blog');
     await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
     for (const width of [320, 390, 699, 700, 999, 1000, 1100, 1920]) {
         await page.setViewportSize({ width, height: 800 });
@@ -154,18 +154,20 @@ test('in-page links point at real sections', async ({ page }) => {
 
 test('blog posts render as text with trusted links only', async ({ page }) => {
     await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [
-        { title: 'One <img src=x onerror=alert(1)>', link: 'https://privkey.substack.com/p/one', pubDate: '2026-11-10 12:00:00', description: '<p>Keys &amp; coins</p>' },
+        { title: 'One <img src=x onerror=alert(1)>', link: 'https://blog.privkey.io/one/', pubDate: '2026-11-10 12:00:00', description: '<p>Keys &amp; coins</p>' },
         { title: 'Two', link: 'javascript:alert(1)', pubDate: '2026-11-09 12:00:00', description: 'x' },
-        { title: 'Three', link: 'https://privkey.substack.com.evil.example/p', pubDate: '2026-11-08 12:00:00', description: 'x' },
-        { title: 'Four', link: 'https://other.substack.com/p/x', pubDate: '2026-11-07 12:00:00', description: 'x' }
+        { title: 'Three', link: 'https://blog.privkey.io.evil.example/p', pubDate: '2026-11-08 12:00:00', description: 'x' },
+        { title: 'Four', link: 'https://docs.privkey.io/one/', pubDate: '2026-11-07 12:00:00', description: 'x' },
+        { title: 'Five', link: 'http://blog.privkey.io/one/', pubDate: '2026-11-06 12:00:00', description: 'x' },
+        { title: 'Six', link: 'https://blog.privkey.io:8443/one/', pubDate: '2026-11-05 12:00:00', description: 'x' }
     ] } }));
     await page.goto('/index.html');
     const posts = page.locator('#posts .post');
-    await expect(posts).toHaveCount(4);
+    await expect(posts).toHaveCount(6);
     await expect(posts.first()).toContainText('One <img src=x onerror=alert(1)>');
     await expect(posts.first()).toContainText('Keys & coins');
     await expect(posts.locator('img')).toHaveCount(0);
-    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://privkey.substack.com/p/one', 'https://privkey.substack.com/', 'https://privkey.substack.com/', 'https://privkey.substack.com/']);
+    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://blog.privkey.io/one/', ...Array(5).fill('https://blog.privkey.io/')]);
 });
 
 test('malformed posts are skipped or trimmed, not shown broken', async ({ page }) => {
@@ -173,9 +175,9 @@ test('malformed posts are skipped or trimmed, not shown broken', async ({ page }
         null,
         { title: null, description: 'x' },
         { title: {}, description: 'x' },
-        { title: 'Bare', link: 'https://privkey.substack.com/p/café#notes', pubDate: 'nope', description: null },
-        { title: 'Long title '.repeat(50), link: 'https://privkey.substack.com/p/a"b', description: `<p>a${'😀'.repeat(200)}</p>` },
-        { title: 'Styled', link: 'https://privkey.substack.com@evil.example/', pubDate: '2026-11-07 12:00:00', description: '<p>Hi</p><style>.leak{}</style><script>leak()</script>' }
+        { title: 'Bare', link: 'https://blog.privkey.io/café/', pubDate: 'nope', description: null },
+        { title: 'Long title '.repeat(50), link: 'https://blog.privkey.io/a"b', description: `<p>a${'😀'.repeat(200)}</p>` },
+        { title: 'Styled', link: 'https://blog.privkey.io@evil.example/', pubDate: '2026-11-07 12:00:00', description: '<p>Hi</p><style>.leak{}</style><script>leak()</script>' }
     ] } }));
     await page.goto('/index.html');
     const posts = page.locator('#posts .post');
@@ -183,7 +185,37 @@ test('malformed posts are skipped or trimmed, not shown broken', async ({ page }
     expect(await page.locator('#posts').innerText()).not.toMatch(/undefined|null|\[object|Invalid|leak/);
     expect((await posts.nth(1).locator('h3').innerText()).length).toBeLessThanOrEqual(123);
     await expect(posts.nth(1).locator('p')).toContainText('😀...');
-    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://privkey.substack.com/p/caf%C3%A9#notes', 'https://privkey.substack.com/', 'https://privkey.substack.com/']);
+    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://blog.privkey.io/caf%C3%A9/', 'https://blog.privkey.io/', 'https://blog.privkey.io/']);
+});
+
+test('post links only open a single post page', async ({ page }) => {
+    const home = 'https://blog.privkey.io/';
+    await page.goto('/index.html');
+    const check = paths => page.evaluate(urls => urls.map(safePostUrl), paths.map(p => home + p));
+    const good = ['one/', 'two-words_2/', 'café/', 'caf%C3%A9/', 'ghost-stories/', 'members-only/', 'rss-explained/'];
+    expect(await check(good)).toEqual(good.map(p => home + p));
+    const bad = ['ghost/', 'GHOST/', '%67host/', 'members/', 'rss/', 'members/?token=x', 'ghost/#/signin', 'one', 'one/two/', 'one/?a=b', 'one/#x', '../ghost/', './ghost/', '%2e%2e/', '/evil.example/', 'one/\n'];
+    expect(await check(bad)).toEqual(bad.map(() => home));
+    // U+017F matches "s" when case is ignored, but the link would open on our own site.
+    expect(await page.evaluate(() => safePostUrl('http\u017f://blog.privkey.io/one/'))).toBe(home);
+});
+
+test('a post with odd field types or a huge title does not hide the others', async ({ page }) => {
+    const odd = { toString: 1, valueOf: 1 };
+    await page.route(FEED, route => route.fulfill({ json: { status: 'ok', items: [
+        { title: 'Odd', link: odd, pubDate: odd, description: odd },
+        { title: 'Array', link: ['https://blog.privkey.io/one/'], pubDate: ['2026-11-10 12:00:00'], description: 'x' },
+        { title: 'x'.repeat(5000), link: 'https://blog.privkey.io/big/', pubDate: '2026-11-10 12:00:00', description: 'x' },
+        { title: 'Good', link: 'https://blog.privkey.io/good/', pubDate: '2026-11-09 12:00:00', description: 'x' }
+    ] } }));
+    await page.goto('/index.html');
+    const posts = page.locator('#posts .post');
+    await expect(posts).toHaveCount(4);
+    expect(await posts.evaluateAll(a => a.map(p => p.href))).toEqual(['https://blog.privkey.io/', 'https://blog.privkey.io/', 'https://blog.privkey.io/big/', 'https://blog.privkey.io/good/']);
+    expect(await posts.locator('time').allTextContents()).toEqual(['', '', 'Nov 10, 2026', 'Nov 9, 2026']);
+    await expect(posts.nth(2).locator('h3')).toHaveText('x'.repeat(120) + '...');
+    expect(await page.evaluate(() => clip('x'.repeat(2 ** 28)))).toBe('x'.repeat(120) + '...');
+    expect(await page.evaluate(() => safePostUrl(`https://blog.privkey.io/${'a'.repeat(2e7)}/`))).toBe('https://blog.privkey.io/');
 });
 
 test('long unbroken words in a post do not widen the page', async ({ page }) => {
