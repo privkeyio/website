@@ -198,15 +198,16 @@ test('in-page links point at real sections', async ({ page }) => {
     expect(await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].filter(a => !document.querySelector(a.hash)).map(a => a.hash))).toEqual([]);
 });
 
-test('privacy policy is linked, finished, and covers the outside services the site uses', async ({ page }) => {
+test('privacy policy is linked, finished, and covers the outside services the site uses', async ({ page, browserName }) => {
     const contacted = new Set();
     page.on('request', r => { const { hostname } = new URL(r.url()); if (hostname !== '127.0.0.1') contacted.add(hostname); });
     await page.goto('/index.html');
     await expect(page.locator('#posts a')).toHaveText('Read the posts on our blog');
     await expect(page.locator('footer a[href="/privacy/"], #contact-form a[href="/privacy/"]')).toHaveCount(2);
     expect([...contacted], 'update the privacy policy when this changes').toEqual(['api.rss2json.com']);
-    const allowed = await page.evaluate(() => [document.querySelector('meta[http-equiv]').content.match(/connect-src ([^;]*)/)[1], document.querySelector('#contact-form').action]);
-    expect(allowed, 'update the privacy policy when this changes').toEqual(["'self' https://formspree.io https://api.rss2json.com", expect.stringMatching(/^https:\/\/formspree\.io\//)]);
+    const allowed = await page.evaluate(() => [document.querySelector('meta[http-equiv]').content, document.querySelector('#contact-form').action]);
+    const csp = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://formspree.io https://api.rss2json.com; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'" + (browserName === 'webkit' ? '' : '; upgrade-insecure-requests');
+    expect(allowed, 'update the privacy policy when this changes').toEqual([csp, expect.stringMatching(/^https:\/\/formspree\.io\//)]);
     contacted.clear();
     await page.goto('/privacy/index.html');
     const policy = page.locator('.legal');
@@ -219,6 +220,14 @@ test('privacy policy is linked, finished, and covers the outside services the si
     await expect(page.locator('.wide').first()).toHaveCSS('overflow-x', 'auto');
     await expect(policy, 'fill in the effective date before publishing').toContainText(/Effective [A-Z][a-z]+ \d{1,2}, \d{4}/);
     await expect(policy).not.toContainText(/\[|DRAFT/);
+});
+
+test('pages set no cookies and store nothing in the browser', async ({ page }) => {
+    for (const path of ['/index.html', '/privacy/index.html', '/404.html']) {
+        await page.goto(path);
+        if (path === '/index.html') await expect(page.locator('#posts a')).toHaveText('Read the posts on our blog');
+        expect(await page.evaluate(() => [document.cookie, localStorage.length, sessionStorage.length]), `${path}: update the privacy policy when this changes`).toEqual(['', 0, 0]);
+    }
 });
 
 test('blog section reads the PrivKey feed and links to its signup', async ({ page }) => {
