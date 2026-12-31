@@ -90,7 +90,7 @@ test('missing pages get a page that leads back to the site', async ({ page }) =>
     // GitHub Pages serves this file at the missing address, so every path in it has to start at the root.
     await page.goto('/404.html');
     const version = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').match(/site\.css\?v=\d+/)[0];
-    expect(version('404.html')).toBe(version('index.html'));
+    for (const file of ['404.html', 'privacy/index.html']) expect(version(file)).toBe(version('index.html'));
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
     await expect(page.locator('main .button').first()).toHaveCSS('border-radius', '999px');
     expect(await page.evaluate(() => [...document.querySelectorAll('[href], [src]')].map(e => e.getAttribute('href') ?? e.getAttribute('src')).filter(u => !/^(\/|https:|#main$)/.test(u)))).toEqual([]);
@@ -196,6 +196,45 @@ test('rows that are links show an arrow', async ({ page }) => {
 test('in-page links point at real sections', async ({ page }) => {
     await page.goto('/index.html');
     expect(await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].filter(a => !document.querySelector(a.hash)).map(a => a.hash))).toEqual([]);
+});
+
+test('privacy policy is linked, finished, and covers the outside services the site uses', async ({ page, browserName }) => {
+    const contacted = new Set();
+    page.on('request', r => { const { hostname } = new URL(r.url()); if (hostname !== '127.0.0.1') contacted.add(hostname); });
+    await page.goto('/index.html');
+    await expect(page.locator('#posts a')).toHaveText('Read the posts on our blog');
+    await expect(page.locator('footer a[href="/privacy/"], #contact-form a[href="/privacy/"]')).toHaveCount(2);
+    expect([...contacted], 'update the privacy policy when this changes').toEqual(['api.rss2json.com']);
+    const allowed = await page.evaluate(() => [document.querySelector('meta[http-equiv]').content, document.querySelector('#contact-form').action]);
+    const csp = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://formspree.io https://api.rss2json.com; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'" + (browserName === 'webkit' ? '' : '; upgrade-insecure-requests');
+    expect(allowed, 'update the privacy policy when this changes').toEqual([csp, expect.stringMatching(/^https:\/\/formspree\.io\//)]);
+    contacted.clear();
+    await page.goto('/privacy/index.html');
+    const policy = page.locator('.legal');
+    for (const name of ['rss2json', 'Formspree', 'Setmore', 'Mailgun', 'GitHub Pages']) await expect(policy).toContainText(name);
+    for (const width of [320, 390, 1000]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `at ${width}px`).toBe(0);
+    }
+    expect([...contacted]).toEqual([]);
+    await expect(page.locator('.wide').first()).toHaveCSS('overflow-x', 'auto');
+    await expect(policy, 'fill in the effective date before publishing').toContainText(/Effective [A-Z][a-z]+ \d{1,2}, \d{4}/);
+    await expect(policy).not.toContainText(/\[|DRAFT/);
+});
+
+test('pages set no cookies and store nothing in the browser', async ({ page }) => {
+    for (const path of ['/index.html', '/privacy/index.html', '/404.html']) {
+        await page.goto(path);
+        if (path === '/index.html') await expect(page.locator('#posts a')).toHaveText('Read the posts on our blog');
+        expect(await page.evaluate(() => [document.cookie, localStorage.length, sessionStorage.length]), `${path}: update the privacy policy when this changes`).toEqual(['', 0, 0]);
+    }
+});
+
+test('blog section reads the PrivKey feed and links to its signup', async ({ page }) => {
+    const feed = page.waitForRequest(FEED);
+    await page.goto('/index.html');
+    expect(new URL((await feed).url()).searchParams.get('rss_url')).toBe('https://blog.privkey.io/rss/');
+    await expect(page.locator('.blog-cta')).toHaveAttribute('href', 'https://blog.privkey.io/#/portal/signup');
 });
 
 test('blog posts render as text with trusted links only', async ({ page }) => {
